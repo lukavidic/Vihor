@@ -303,11 +303,11 @@ Ploča je projektovana u KiCadu 10 (`hardware/Vihor/Vihor.kicad_pcb`). Ulazi u m
 | Natpis (gore) | „VIHOR v1.0 RE/MKS 26/27“ i imena autora, iznad jezička |
 | Natpis (dolje) | „Designed in Republika Srpska“ |
 
-![Ploča odozgo](../images/pcb-gore.jpeg)
+![Ploča odozgo](../images/pcb-gore.jpg)
 
-![Ploča odozdo](../images/pcb-dolje.jpeg)
+![Ploča odozdo](../images/pcb-dolje.jpg)
 
-![3D prikaz](../images/pcb-3d.jpeg)
+![3D prikaz : ukoso](../images/pcb-strana.jpg)
 
 ### 10.2 Slojevi
 
