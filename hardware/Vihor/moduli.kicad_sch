@@ -10607,7 +10607,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED Zelena"
 			(at 153.67 153.9874 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12401,7 +12401,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100u"
+		(property "Value" "100uF"
 			(at 85.09 63.8809 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13615,7 +13615,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "100nF"
 			(at 110.49 64.7699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14178,7 +14178,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "0R"
 			(at 283.21 40.6399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14420,7 +14420,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "10uF"
 			(at 99.06 64.7699 0)
 			(show_name no)
 			(do_not_autoplace no)

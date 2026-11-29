@@ -231,3 +231,5 @@ Alat koji nije dio ploče: programator **PICkit 3**, spaja se na J3 (isti raspor
 | Zujalica (JoyCar P16) | | Digitalni izlaz | RB15 |
 | Debug konektor (J4) | 3.3 V | UART TX | RB11 |
 | PICkit 3 (J3) | Ploča napajana sa JoyCar ploče | ICSP | MCLR, RB0, RB1 |
+
+Spisak za narudžbu (BOM) je u [`hardware/bom/README.md`](../hardware/bom/README.md).
