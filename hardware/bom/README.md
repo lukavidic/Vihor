@@ -1,8 +1,8 @@
 # Spisak komponenti za narudžbu (BOM)
 
-**Verzija:** 0.1 (nacrt)
+**Verzija:** 0.2 (nacrt)
 **Ploča:** Vihor v1.0 (stanje na `dev` nakon PR #56)
-**Dobavljač dijelova:** Mouser (mouser.com) · **Ploča:** JLCPCB (vidi `hardware/fab/README.md`)
+**Dobavljač dijelova:** Mouser (mouser.com) · **Ploča:** JLCPCB (fajlovi za proizvodnju: TBD, #42)
 
 Količine su za **1 ploču**, sa rezervom za sitne SMD dijelove. Za drugu ploču dovoljno je udvostručiti kolonu "Po ploči" (rezerve su već uračunate).
 
@@ -20,7 +20,7 @@ Količine su za **1 ploču**, sa rezervom za sitne SMD dijelove. Za drugu ploču
 | C1 | 100uF | radijalni Ø6.3 mm, korak 2.5 mm | elektrolitski, 10 V, 105 °C | Nichicon | UPM1A101MED1TD | 1 | 2 | 647-UPM1A101MED1TD |
 | D2 | LED zelena | 0805 | LED | Lite-On | LTST-C171GKT | 1 | 5 | 859-LTST-C171GKT |
 | SW1 | taster | 6 × 6 mm, THT | taster | TE Connectivity | 1825910-6 | 1 | 2 | 650-1825910-6 |
-| J1, J2, J3, J4, J6, JP1 | letvica muška | 2.54 mm, 1 red | letvica 1 × 40, lomi se na komade (4+6+5+2+4+2 = 23 pina) | Würth | 61304011121 | 1 | 2 | 710-61304011121 |
+| J1, J2, J3, J4, J6, JP1, TP7 | letvica muška | 2.54 mm, 1 red | letvica 1 × 40, lomi se na komade (4+6+5+2+4+2+1 = 24 pina; u TP7 se lemi 1 pin za kvačicu mase sonde) | Würth | 61304011121 | 1 | 2 | 710-61304011121 |
 | JP1 | kratkospojnik | 2.54 mm | jumper kapica | Würth | 60900213421 | 1 | 3 | 710-60900213421 |
 | U1 (podnožje) | letvica ženska 2 × 4 | 2.54 mm, 2 reda | podnožje za ESP-01 | Würth | 61300821821 | 1 | 2 | 710-61300821821 |
 

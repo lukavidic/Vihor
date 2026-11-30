@@ -1,7 +1,7 @@
 # Hardverska arhitektura
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.9 (nacrt)
+**Verzija:** 0.10 (nacrt)
 **Svrha:** Opis hardverskih blokova ploče, njihovih veza, napajanja i konektora. Tačne pinove, I2C adrese i protokol definiše dokument `hwsw-interface.md`, pa se ovdje ne ponavljaju.
  
 **Šema i PCB:** KiCad 10, folder `hardware/Vihor` (šema u odjeljku 9, ploča u odjeljku 10), PDF šeme u `docs/Vihor.pdf`.
@@ -463,5 +463,6 @@ Test programi u `firmware/tests/` su pisani za razvojnu ploču (dsPIC33), pa ih 
 | Stavka | Vrijednost |
 |---|---|
 | Gerber i drill fajlovi | **TBD** (#42) |
-| BOM i pozicije dijelova | **TBD** (#32, #42) |
+| BOM | [`hardware/bom/README.md`](../../hardware/bom/README.md) (Mouser, procjena oko 14 € + dostava) |
+| Pozicije dijelova | nisu potrebne, ploča se lemi ručno |
 | Postavke narudžbe | 2 sloja, 1.6 mm, ENIG, zelena maska, bijeli natpisi |
