@@ -1,7 +1,7 @@
 # Spisak komponenti
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.10 (nacrt)
+**Verzija:** 0.11 (nacrt)
 **Svrha:** Pregled svih komponenti sistema sa slikom, namjenom i osnovnim podacima. Detalji o pinovima su u `hwsw-interface.md`, a o napajanju i blokovima u `hardware.md`.
  
 **Slike:** fotografije se stavljaju u folder `docs/images/` pod nazivom iz oznake slike uz komponentu. Dok slika ne postoji, prikazuje se prazan okvir.
@@ -231,3 +231,5 @@ Alat koji nije dio ploče: programator **PICkit 3**, spaja se na J3 (isti raspor
 | Zujalica (JoyCar P16) | | Digitalni izlaz | RB15 |
 | Debug konektor (J4) | 3.3 V | UART TX | RB11 |
 | PICkit 3 (J3) | Ploča napajana sa JoyCar ploče | ICSP | MCLR, RB0, RB1 |
+
+Spisak za narudžbu (BOM) je u [`hardware/bom/README.md`](../hardware/bom/README.md).

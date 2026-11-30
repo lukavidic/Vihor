@@ -2603,6 +2603,12 @@
 		(path "/07afed60-22e8-4bc7-81fd-d37d69dd51d2/c3f49ef7-b8df-4740-be3f-6e6de45733fa")
 		(sheetname "/Moduli/")
 		(sheetfile "moduli.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "7" "6" "4" "5" "8" "3" "2" "1")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4962,6 +4968,14 @@
 		(path "/07afed60-22e8-4bc7-81fd-d37d69dd51d2/38f1aeb3-cfa9-4f87-aeb8-5e9468cc6e26")
 		(sheetname "/Moduli/")
 		(sheetfile "moduli.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "28"
+					"27" "26" "25" "24" "23" "22" "21" "20" "19" "18" "17" "16" "15"
+				)
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6085,7 +6099,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "100nF"
 			(at 0 1.68 0)
 			(layer "F.Fab")
 			(uuid "d680aa8a-ad01-4ebb-9ebe-de4a4d57287e")
@@ -6401,7 +6415,7 @@
 				)
 			)
 		)
-		(property "Value" "100u"
+		(property "Value" "100uF"
 			(at 1.25 4.4 0)
 			(layer "F.Fab")
 			(uuid "cf04e053-9c61-419d-b5b0-fbb87f2a1a30")
@@ -8091,7 +8105,7 @@
 				)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "10uF"
 			(at 0 1.68 90)
 			(layer "F.Fab")
 			(uuid "980c62e7-c7ff-4609-8df5-3113765092b8")
@@ -8832,7 +8846,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "0R"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(uuid "bfd3ebd8-f153-401e-ad40-45e7e04a774f")
@@ -9678,7 +9692,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED Zelena"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(uuid "9d4b47f6-85d4-413e-8ff6-47505a1cce61")
