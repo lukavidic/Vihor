@@ -1,8 +1,8 @@
 # Spisak komponenti za narudžbu (BOM)
 
-**Verzija:** 0.2 (nacrt)
+**Verzija:** 0.3 (nacrt)
 **Ploča:** Vihor v1.0 (stanje na `dev` nakon PR #56)
-**Dobavljač dijelova:** Mouser (mouser.com) · **Ploča:** JLCPCB (fajlovi za proizvodnju: TBD, #42)
+**Dobavljač dijelova:** Mouser (mouser.com) · **Ploča:** JLCPCB, vidi [`../fab/README.md`](../fab/README.md)
 
 Količine su za **1 ploču**, sa rezervom za sitne SMD dijelove. Za drugu ploču dovoljno je udvostručiti kolonu "Po ploči" (rezerve su već uračunate).
 
