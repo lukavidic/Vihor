@@ -1,7 +1,7 @@
 # Hardverska arhitektura
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.11 (nacrt)
+**Verzija:** 0.12 (nacrt)
 **Svrha:** Opis hardverskih blokova ploče, njihovih veza, napajanja i konektora. Tačne pinove, I2C adrese i protokol definiše dokument `hwsw-interface.md`, pa se ovdje ne ponavljaju.
  
 **Šema i PCB:** KiCad 10, folder `hardware/Vihor` (šema u odjeljku 9, ploča u odjeljku 10), PDF šeme u `docs/Vihor.pdf`.
@@ -239,9 +239,10 @@ Za svaki blok je opisano šta radi, kako je riješen i zašto, te šta je još o
 - **R14 i R16 (DNP)** su mjesta za I2C pull-up otpornike na SDA i SCL. JoyCar ploča ih već ima (izmjereno), pa se ne ugrađuju.
 - **R17 (0 Ω, DNP)** je premosnica između kontakta 3V u utoru (EDGE_3V) i +3.3V naše ploče. Nije provjereno da li JoyCar kroz taj kontakt daje napon ili ga očekuje od micro:bita. Dok se to ne provjeri, kontakt ostaje odvojen, da dva izvora od 3,3 V ne bi radila paralelno.
  
+Prsti su na gornjoj strani ploče (F.Cu), a kontakti u JoyCar utoru su samo s gornje strane (provjereno papirnom probom u #46, odjeljak 10.5).
+
 **Otvoreno:**
-- smjer napajanja na kontaktu 3V (odluka o R17);
-- sa koje strane ploče su prsti (**TBD**).
+- smjer napajanja na kontaktu 3V (odluka o R17).
  
 #### WiFi modul
  
