@@ -1,7 +1,7 @@
 # Hardverska arhitektura
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.12 (nacrt)
+**Verzija:** 0.13 (nacrt)
 **Svrha:** Opis hardverskih blokova ploče, njihovih veza, napajanja i konektora. Tačne pinove, I2C adrese i protokol definiše dokument `hwsw-interface.md`, pa se ovdje ne ponavljaju.
  
 **Šema i PCB:** KiCad 10, folder `hardware/Vihor` (šema u odjeljku 9, ploča u odjeljku 10), PDF šeme u `docs/Vihor.pdf`.
@@ -300,8 +300,8 @@ Ploča je projektovana u KiCadu 10 (`hardware/Vihor/Vihor.kicad_pcb`). Ulazi u m
 | Završna obrada | ENIG (i na zlatnim prstima) |
 | Maska / natpisi | zelena / bijeli |
 | Proizvođač | JLCPCB (Kina) |
-| Verzija ploče | v1.0 |
-| Natpis (gore) | „VIHOR v1.0 RE/MKS 26/27“ i imena autora, iznad jezička |
+| Verzija ploče | v1.1 |
+| Natpis (gore) | „VIHOR v1.1 RE/MKS 26/27“ i imena autora, iznad jezička |
 | Natpis (dolje) | „Designed in Republika Srpska“ |
 
 ![Ploča odozgo](../images/pcb-gore.jpg)
@@ -317,7 +317,7 @@ Ploča je projektovana u KiCadu 10 (`hardware/Vihor/Vihor.kicad_pcb`). Ulazi u m
 | Gornji (F.Cu) | Svi dijelovi, većina signalnih vodova i bakarna površina spojena na +3.3V |
 | Donji (B.Cu) | Bakarna površina spojena na GND i kratki prelazi vodova preko vija |
 
-Svaka SMD masa (kondenzatori, IC1, otpornici prema GND) ima kratak vod do vije, koja je spaja sa GND površinom na donjoj strani.
+Svaka SMD masa (kondenzatori, IC1, otpornici prema GND) ima kratak vod do vije (vija je najmanje 0.3 mm od ruba pločice), koja je spaja sa GND površinom na donjoj strani.
 
 ### 10.3 Pravila izrade
 
@@ -345,7 +345,7 @@ Gledano odozgo, sa jezičkom J5 dolje:
 
 | Dio ploče | Šta je tu |
 |---|---|
-| Gore lijevo | ESP-01 (U1) u utičnici 2 × 4, sa C2, C3 i pull-up otpornicima R1, R2, R6 i R8. Antena modula izlazi preko gornje ivice ploče. |
+| Gore lijevo | ESP-01 (U1) u utičnici 2 × 4, sa C2, C3 i pull-up otpornicima R1, R2, R6 i R8. Modul viri oko 10.7 mm preko gornje ivice pa je antena cijela van ploče i dalje od bakra. |
 | Gore u sredini | Programski konektor J3 i test tačke TP2, TP3, TP6 i TP7 (GND) |
 | Gore desno | Debug konektor J4, dugme SW1, LED D2, konektor napajanja J6 |
 | Sredina | PIC24FJ64GA702 (IC1) sa C4, C5 i C6 uz pinove napajanja i C1 (100 µF) |
@@ -463,7 +463,7 @@ Test programi u `firmware/tests/` su pisani za razvojnu ploču (dsPIC33), pa ih 
 
 | Stavka | Vrijednost |
 |---|---|
-| Gerber i drill fajlovi | [`hardware/fab/`](../../hardware/fab/README.md) (`vihor-gerber-v1.0.zip`) |
+| Gerber i drill fajlovi | [`hardware/fab/`](../../hardware/fab/README.md) (`vihor-gerber-v1.1.zip`) |
 | BOM | [`hardware/bom/README.md`](../../hardware/bom/README.md) (Mouser, procjena oko 14 € + dostava) |
 | Pozicije dijelova | nisu potrebne, ploča se lemi ručno |
 | Postavke narudžbe | 2 sloja, 1.6 mm, ENIG, zelena maska, bijeli natpisi, bez broja narudžbe; detaljno u `hardware/fab/README.md` |
