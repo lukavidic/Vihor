@@ -1,7 +1,7 @@
 # Fajlovi za proizvodnju ploče
 
-**Verzija:** 0.1 (nacrt)
-**Verzija ploče:** v1.0
+**Verzija:** 0.2 (nacrt)
+**Verzija ploče:** v1.1
 **Proizvođač ploče:** JLCPCB (jlcpcb.com)
 **Dijelovi:** Mouser, vidi [`../bom/README.md`](../bom/README.md)
 
@@ -9,7 +9,7 @@
 
 | Fajl | Sadržaj |
 |---|---|
-| `vihor-gerber-v1.0.zip` | Gerber i drill fajlovi, uploaduje se na JLCPCB |
+| `vihor-gerber-v1.1.zip` | Gerber i drill fajlovi, uploaduje se na JLCPCB |
 | `gerber/` | isti fajlovi nespakovani (za pregled) |
 
 Sadržaj (provjereno 30.11.2026): bakar, maska i natpisi za obje strane (`.gtl`, `.gbl`, `.gts`, `.gbs`, `.gto`, `.gbo`), obris (`.gm1`, 51.60 × 51.60 mm), rupe u jednom fajlu (`Vihor.drl`: 48 × 0.4 mm, 2 × 0.8 mm, 32 × 1.0 mm, 4 × 1.1 mm) i `Vihor-job.gbrjob`.
@@ -66,7 +66,7 @@ Cijene i rokovi su očitani sa jlcpcb.com 30.11.2026 i mijenjaju se. Brža dosta
 
 ## Kako naručiti
 
-1. jlcpcb.com → **Order now** → **Add gerber file** → `vihor-gerber-v1.0.zip`.
+1. jlcpcb.com → **Order now** → **Add gerber file** → `vihor-gerber-v1.1.zip`.
 2. Provjeriti da je sajt prepoznao "2 layer board of 51.6×51.6mm" i u pregledniku (Gerber Viewer): prsti J5 na donjoj ivici, rupe, natpisi.
 3. Postaviti opcije prema tabeli iznad.
 4. Dodati u korpu i naručiti.
