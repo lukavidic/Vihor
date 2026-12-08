@@ -2040,7 +2040,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -2605,6 +2605,12 @@
 		(path "/07afed60-22e8-4bc7-81fd-d37d69dd51d2/c3f49ef7-b8df-4740-be3f-6e6de45733fa")
 		(sheetname "/Moduli/")
 		(sheetfile "moduli.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "7" "6" "4" "5" "8" "3" "2" "1")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4098,7 +4104,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "BZT52C3V3"
 			(at 0 2.1 90)
 			(layer "F.Fab")
 			(uuid "0c965d7e-6592-4a31-a58f-fa503d9fa2ea")
@@ -5729,7 +5735,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.602064 0.91)
@@ -6253,7 +6259,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "1k"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(uuid "75ba8c08-54e4-43be-8d62-5c08b8a46df8")
