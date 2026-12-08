@@ -11593,7 +11593,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "93215d5e-6582-421e-8631-f6211c694ec4")
 		(property "Reference" "F1"
@@ -12242,7 +12242,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "BZT52C3V3"
 			(at 100.33 156.2099 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13035,7 +13035,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "1k"
 			(at 81.28 143.51 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13102,7 +13102,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "c849b326-e681-41a4-b3fc-50fac70a0f85")
 		(property "Reference" "R7"
