@@ -1,0 +1,16 @@
+# MPLAB X: generisani fajlovi
+*.X/build/
+*.X/dist/
+*.X/debug/
+*.X/nbproject/private/
+*.X/nbproject/Makefile-*
+*.X/nbproject/Package-*
+*.hex
+*.elf
+*.map
+*.o
+*.d
+
+# Lozinka za WiFi (#65) - ne ide u repo
+lib/wifi_secrets.h
+*.X/.generated_files/
