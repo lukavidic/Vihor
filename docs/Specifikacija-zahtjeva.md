@@ -1,7 +1,7 @@
 # Specifikacija zahtjeva (Requirements specification)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.12 (nacrt)
+**Verzija:** 0.13 (nacrt)
 **Napomena:** Vrijednosti označene sa **TBD** treba potvrditi sa profesorom ili mjerenjem.
  
 ---
@@ -60,8 +60,8 @@ Vozilo autonomno traži i gađa **pokretnu metu** na suparničkom vozilu istog t
 ### 2.4 Elektromagnetski top
 | ID | Zahtjev |
 |---|---|
-| FR-07 | Ploča puni kondenzatore topa do radnog napona (**TBD** V) i mjeri njihov napon. |
-| FR-08 | Top ispaljuje projektil kada je meta poravnata i kondenzator napunjen, uz minimalni razmak između ispaljivanja (**TBD** s). |
+| FR-07 | Ploča puni kondenzator topa do radnog napona od oko **40 V** i mjeri njegov napon (kit HU-064A puni najviše ~51 V, izmjereno 1.12.2026). |
+| FR-08 | Top ispaljuje projektil kada je meta poravnata i kondenzator napunjen, uz minimalni razmak između ispaljivanja od oko **40 s** (vrijeme punjenja do radnog napona). |
  
 ### 2.5 Komunikacija i aplikacija
 | ID | Zahtjev |
@@ -115,7 +115,7 @@ Mašine su nezavisne jer upravljaju različitim dijelovima (motori i kula). Kad 
 ### 3.2 Sigurnost
 | ID | Zahtjev |
 |---|---|
-| NFR-03 | **Sigurnost:** napon kondenzatora je ograničen (**TBD**), uz automatsko pražnjenje i prekidač za isključenje. Ispaljivanje nije moguće bez potvrđenog punjenja. |
+| NFR-03 | **Sigurnost:** napon kondenzatora ograničava sam kit (najviše ~51 V, kondenzator 1000 µF / 100 V). Kondenzator se sam prazni kroz otpornike kita, a prekidač K1 isključuje punjenje. Ispaljivanje nije moguće bez potvrđenog punjenja. |
  
 ### 3.3 Pouzdanost i otpornost na greške
 | ID | Zahtjev |
@@ -126,7 +126,7 @@ Mašine su nezavisne jer upravljaju različitim dijelovima (motori i kula). Kad 
 ### 3.4 Hardverska ograničenja
 | ID | Zahtjev |
 |---|---|
-| NFR-06 | **Hardver:** ploča se uklapa u JoyCar platformu (dimenzije, konektori), dvoslojna je i izrađena u KiCadu. Cijeli sistem se napaja iz 4 × AA baterija, a ploča koristi napone 3v3, 5V i V_BAT sa zaglavlja JoyCar ploče, bez vlastitih regulatora. Komunikacija sa JoyCar pločom i nivoi signala usklađuju se prema njenoj dokumentaciji (**TBD**). |
+| NFR-06 | **Hardver:** ploča se uklapa u JoyCar platformu (dimenzije, konektori), dvoslojna je i izrađena u KiCadu. Vozilo se napaja iz 4 × AA baterija JoyCar-a, a top iz vlastitih 2 × AA. Ploča koristi napone 3v3, 5V i V_BAT sa zaglavlja JoyCar ploče, bez vlastitih regulatora. Komunikacija sa JoyCar pločom i nivoi signala usklađuju se prema njenoj dokumentaciji (**TBD**). |
  
 ### 3.5 Softverska ograničenja i održivost
 | ID | Zahtjev |
