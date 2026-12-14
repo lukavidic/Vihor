@@ -1,7 +1,7 @@
 # Spisak komponenti
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.11 (nacrt)
+**Verzija:** 0.12 (nacrt)
 **Svrha:** Pregled svih komponenti sistema sa slikom, namjenom i osnovnim podacima. Detalji o pinovima su u `hwsw-interface.md`, a o napajanju i blokovima u `hardware.md`.
  
 **Slike:** fotografije se stavljaju u folder `docs/images/` pod nazivom iz oznake slike uz komponentu. Dok slika ne postoji, prikazuje se prazan okvir.
@@ -103,9 +103,13 @@ Vrijednosti označene sa **TBD** treba potvrditi.
  
 | Svojstvo | Vrijednost |
 |---|---|
-| Namjena | Ispaljivanje projektila, na kuli |
-| Signali | TOP_CHARGE, TOP_FIRE, CAP_V, TOP_RESERVE na konektoru J2 (vidi `hwsw-interface.md`, odjeljak 5) |
-| Status | **Još nije isporučen**, rezervisan konektor i pinovi |
+| Namjena | Ispaljivanje projektila; na kuli je samo kalem sa cijevi |
+| Model | Kit HU-064A (pretvarač, C1 1000 µF / 100 V, kalem, tasteri K1 i K2) |
+| Napajanje | Vlastite baterije 2 × AA (izmjereno 2.9 V), struja punjenja oko 0.5 A |
+| Napon kondenzatora | ~40 V za 40 s, najviše ~51 V (izmjereno 1.12.2026) |
+| Kalem | 1.5 Ω, vršna struja ~34 A; kalem sa cijevi oko 30 g |
+| Signali | TOP_CHARGE, TOP_FIRE, CAP_V na konektoru J2 (vidi `hwsw-interface.md`, odjeljak 5) |
+| Status | Isporučen i izmjeren; prilagođenje za upravljanje iz PIC-a u #59 |
  
 ---
  
@@ -119,7 +123,7 @@ Vrijednosti označene sa **TBD** treba potvrditi.
 | J4 | Debug konektor | DEBUG_TX, GND | Pinski konektor 1 × 2 |
 | U1 | ESP-01 | WiFi modul | Utičnica 2 × 4 |
 | J1 | IR Distance Click | +3.3V, GND, IR_OUT, IR_EN | Pinski konektor 1 × 4 |
-| J2 | Konektor topa | VBAT, GND, TOP_CHARGE, TOP_FIRE, CAP_V, TOP_RESERVE | Pinski konektor 1 × 6, rezervisano |
+| J2 | Konektor topa | VBAT_TOP (ne koristi se), GND, TOP_CHARGE, TOP_FIRE, CAP_V, TOP_RESERVE (ne koristi se) | Pinski konektor 1 × 6 |
 | JP1 | Kratkospojnik | Odvajanje napajanja topa | Pinski konektor 1 × 2 |
 | TP1–TP7 | Test tačke | VBAT, UART_TX, UART_RX, SDA, SCL, +3.3V, GND | Pad 1.5 mm (TP7: pločica 2.0 mm sa rupom 1.0 mm) |
  
@@ -127,7 +131,7 @@ Vrijednosti označene sa **TBD** treba potvrditi.
  
 ## 3. Dijelovi ploče (prema šemi)
  
-Izvor: šema `Vihor.kicad_sch`, list „Moduli“ (KiCad 10.0.8), stanje nakon PR #54 (27.11.2026). Ukupno **45 dijelova**, od toga **4 neugrađena (DNP)**. Dijelovi su grupisani prema blokovima na listu „Moduli“.
+Izvor: šema `Vihor.kicad_sch`, list „Moduli“ (KiCad 10.0.8), stanje nakon PR #62 (8.12.2026). Ukupno **45 dijelova**, od toga **6 neugrađenih (DNP)**: F1, R7, R12, R14, R16, R17. Dijelovi su grupisani prema blokovima na listu „Moduli“.
 
 Oznake: **DNP** = neugrađeno (mjesto na ploči postoji, dio se ne lemi). **TBD** = vrijednost još nije određena.
 
@@ -188,13 +192,13 @@ Oznake: **DNP** = neugrađeno (mjesto na ploči postoji, dio se ne lemi). **TBD*
 |---|---|---|---|
 | J1 | Conn_01x04 | Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical | Konektor IR Distance Click: 1 +3.3V, 2 GND, 3 IR_OUT (RB2), 4 IR_EN (RB3) |
 | J2 | Conn_01x06 | Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical | Konektor topa: 1 VBAT (preko F1 i JP1), 2 GND, 3 TOP_CHARGE, 4 TOP_FIRE, 5 CAP_V, 6 TOP_RESERVE |
-| F1 | **TBD** | Fuse:Fuse_1206_3216Metric | Osigurač na VBAT prema topu (vrijednost zavisi od struje topa) |
+| F1 | DNP | Fuse:Fuse_1206_3216Metric | Osigurač na VBAT prema topu; ne ugrađuje se jer top ima svoje baterije |
 | JP1 | Kratkospojnik (pinski konektor 1 × 2 sa kapicom) | Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical | Spajanje i odvajanje napajanja topa: sa kapicom VBAT ide na top, bez kapice je top odvojen |
 | R3 | 10k | Resistor_SMD:R_0805_2012Metric | Pull-down na TOP_CHARGE (RA3) |
 | R4 | 10k | Resistor_SMD:R_0805_2012Metric | Pull-down na TOP_FIRE (RA4) |
-| R5 | **TBD** | Resistor_SMD:R_0805_2012Metric | Gornji otpornik djelitelja CAP_V → VCAP_SENSE (RA0) |
-| R7 | **TBD** | Resistor_SMD:R_0805_2012Metric | Donji otpornik djelitelja (VCAP_SENSE prema GND) |
-| D1 | **TBD** | Diode_SMD:D_SOD-123 | Zener dioda, zaštita ulaza VCAP_SENSE (RA0) |
+| R5 | 1k | Resistor_SMD:R_0805_2012Metric | Serijska zaštita CAP_V → VCAP_SENSE (RA0); djelitelj je na strani topa |
+| R7 | DNP | Resistor_SMD:R_0805_2012Metric | Donji otpornik djelitelja; ne ugrađuje se (djelitelj je na strani topa) |
+| D1 | BZT52C3V3 | Diode_SMD:D_SOD-123 | Zener dioda 3.3 V, zaštita ulaza VCAP_SENSE (RA0) |
 
 ### 3.5 Sažetak
 
@@ -224,7 +228,7 @@ Alat koji nije dio ploče: programator **PICkit 3**, spaja se na J3 (isti raspor
 | IR Distance Click | 3.3 V | OUT, EN | RB2, RB3 |
 | Servo kule (SG90) | oko 6.4 V sa zaglavlja Servo 1 (granica napona SG90 **TBD**) | PWM | RB14 |
 | JoyCar (motori, senzori) | V_BAT | I2C | RB8, RB9 |
-| Top | **TBD** | TOP_CHARGE, TOP_FIRE, CAP_V (preko djelitelja), TOP_RESERVE | RA3, RA4, RA0, RB4 |
+| Top | vlastite baterije 2 × AA (3 V), ne napaja se sa ploče | TOP_CHARGE, TOP_FIRE, CAP_V (djelitelj na strani topa) | RA3, RA4, RA0 |
 | Baterija (mjerenje) | | ADC, JoyCar P2 | RA1 |
 | Dugme START/STOP (SW1) | 3.3 V | Digitalni ulaz | RB5 |
 | Statusna LED (D2) | 3.3 V | Digitalni izlaz | RA2 |

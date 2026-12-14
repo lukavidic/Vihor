@@ -1,7 +1,7 @@
 # Hardverska arhitektura
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.13 (nacrt)
+**Verzija:** 0.14 (nacrt)
 **Svrha:** Opis hardverskih blokova ploče, njihovih veza, napajanja i konektora. Tačne pinove, I2C adrese i protokol definiše dokument `hwsw-interface.md`, pa se ovdje ne ponavljaju.
  
 **Šema i PCB:** KiCad 10, folder `hardware/Vihor` (šema u odjeljku 9, ploča u odjeljku 10), PDF šeme u `docs/Vihor.pdf`.
@@ -43,7 +43,7 @@ flowchart TB
     subgraph KULA["Okretna kula"]
         SERVO["Servo motor kule"]
         IR["IR Distance Click<br/>(senzor za metu)"]
-        TOP["Elektromagnetski top<br/>(još nije dostupan)"]
+        TOP["Kalem topa sa cijevi<br/>(kit HU-064A na šasiji)"]
     end
  
     APP <-.->|"WiFi, TCP"| ESP
@@ -77,7 +77,7 @@ flowchart TB
 | Kula | Servo motor SG90 | oko 6.4 V sa zaglavlja Servo 1 (granica napona SG90 **TBD**) | PWM 50 Hz | Okretanje kule, izmjereni opseg oko 90° |
 | Motori i drajveri | JoyCar ploča | V_BAT | I2C, 0x70 | Kretanje |
 | Izvor | 4 × AA baterije | oko 4–6.4 V | zaglavlje | Napajanje svega |
-| Top | Elektromagnetski top | **TBD** | CHARGE, FIRE, VCAP_SENSE | Gađanje, na kuli (još nije dostupan) |
+| Top | Kit HU-064A (kalem na kuli, pločica kita na šasiji) | vlastite baterije 2 × AA (3 V) | CHARGE, FIRE, VCAP_SENSE | Gađanje; C1 do ~51 V, izmjereno (odjeljak 7) |
  
 Razlozi izbora su u `hwsw-interface.md`, odjeljak 1 i 3.1.
  
@@ -93,8 +93,7 @@ flowchart LR
     S --> H["Zaglavlje JoyCar"]
     H -->|3v3| L["PIC, ESP8266, IR Click"]
     H -->|"5V (J6 pin 2)"| U["Na ploči se ne koristi"]
-    H -->|V_BAT| F["F1, JP1"]
-    F --> T["Punjač topa"]
+    BT["2 × AA, K1<br/>(baterije topa)"] --> T["Kit topa HU-064A<br/>(pretvarač, C1)"]
     S --> M["Drajveri motora"]
     S -->|"V_BAT, izmjereno oko 6.4 V"| SV["Servo SG90<br/>(Servo 1 zaglavlje)"]
 ```
@@ -109,10 +108,10 @@ Struje uglavnom nisu izmjerene (**TBD**), a treba ih provjeriti na prototipu:
 - IR Distance Click (3.3 V)
 - HC-SR04 (5 V)
 - Servo motor SG90: Servo 1 zaglavlje JoyCar ploče daje V_BAT (izmjereno oko 6.4 V); granica napona SG90 je **TBD**. Struja u pokretu oko 12–25 mA prosječno (na 5 V, bez opterećenja); vršna struja **TBD** (`hwsw-interface.md`, 3.2)
-- Punjenje topa (V_BAT)
+- Punjenje topa: iz vlastitih baterija kita (2 × AA), oko 0.5 A pri 2.9 V; ne opterećuje V_BAT
 ### 4.3 Rizici
  
-- **Pad napona baterije.** Motori, servo i punjenje topa povlače veliku struju, pa napon može pasti i resetovati PIC. Zato punjenje topa ide ograničenom strujom i samo dok vozilo stoji, a napon baterije se mjeri na RA1.
+- **Pad napona baterije.** Motori i servo povlače veliku struju, pa napon može pasti i resetovati PIC. Napon baterije se zato mjeri na RA1. Top ima svoje baterije, pa njegovo punjenje ne opterećuje baterije vozila.
 - **Kapacitet zaglavlja 3v3.** ESP8266 pri slanju povlači strujne šiljke. Na ploči su zato C1–C3 uz ESP i C7 uz konektor J6. Da li je to dovoljno, provjerava se na prototipu.
 - **Zajednička masa.** Sve komponente dijele GND sa JoyCar pločom, a uz napajanje svakog čipa ide kondenzator.
 ---
@@ -130,7 +129,7 @@ Potpuna tabela pinova je u `hwsw-interface.md`, odjeljak 3. Pregled grupa:
 | IR Distance Click | RB2 (OUT, AN4), RB3 (EN) | Senzor za metu |
 | Servo kule | RB14 (PWM) | JoyCar izlaz za servo (P1) |
 | Baterija | RA1 (AN1) | JoyCar kontakt P2 |
-| Top | RA0 (napon kondenzatora), RA3 (punjenje), RA4 (ispaljivanje), RB4 (rezerva) | Konektor topa |
+| Top | RA0 (napon kondenzatora), RA3 (punjenje), RA4 (ispaljivanje), RB4 (rezerva, ne koristi se) | Konektor topa |
 | Korisnički | RB5 (dugme), RA2 (LED) | |
 | WiFi reset | RB10 (ESP_RST) | RST modula ESP-01 |
 | Debug | RB11 (DEBUG_TX) | Debug konektor J4 |
@@ -150,8 +149,8 @@ Pin za servo (RB14) je usklađen sa `software.md` i upisan u `hwsw-interface.md`
 | J4 | Debug konektor (UART, samo slanje) | 1 DEBUG_TX, 2 GND |
 | U1 | ESP-01 | Utičnica 2 × 4 |
 | J1 | IR Distance Click (senzor za metu) | 1 +3.3V, 2 GND, 3 IR_OUT, 4 IR_EN |
-| J2 | Top | 1 VBAT (preko F1 i JP1), 2 GND, 3 TOP_CHARGE, 4 TOP_FIRE, 5 CAP_V, 6 TOP_RESERVE |
-| JP1 | Kratkospojnik za odvajanje napajanja topa | 2 pina |
+| J2 | Top | 1 VBAT (preko F1 i JP1, ne koristi se), 2 GND, 3 TOP_CHARGE, 4 TOP_FIRE, 5 CAP_V, 6 TOP_RESERVE (ne koristi se) |
+| JP1 | Kratkospojnik za odvajanje napajanja topa (ne stavlja se, top ima svoje baterije) | 2 pina |
  
 Raspored zlatnih prstiju (J5) je sa micro:bita: jezičak 51.6 mm, dubina 7.62 mm, prsti 1.0 × 7.0 mm (mjere iz datasheeta utora, potvrđene papirnom probom; zazor oko 1 mm).
  
@@ -161,15 +160,17 @@ Opis štampane ploče (dimenzije, slojevi, raspored, sastavljanje i puštanje u 
 ---
  
 ## 7. Top: interfejs
- 
-Top još nije dostupan, pa se unaprijed predviđa samo interfejs:
-- **CHARGE** (izlaz): uključuje punjenje kondenzatora.
-- **FIRE** (izlaz): okida ispaljivanje, samo uz potvrđeno punjenje.
-- **VCAP_SENSE** (ulaz, ADC): napon kondenzatora preko razdjelnika. Na šemi su to djelitelj R5/R7 i zener dioda D1 (štiti ulaz RA0), vrijednosti **TBD**. Sa topa dolazi signal CAP_V (J2, pin 5).
+
+Top je kit **HU-064A**: na kuli je samo kalem sa cijevi, a pločica kita (pretvarač, kondenzator C1 1000 µF / 100 V, tasteri K1 i K2) je na šasiji. Kit ima **svoje baterije (2 × AA)** i ne napaja se sa naše ploče. Izmjereni podaci i raspored konektora su u `hwsw-interface.md`, odjeljak 5.
+
+- **TOP_CHARGE** (RA3, izlaz): uključuje punjenje kita.
+- **TOP_FIRE** (RA4, izlaz): okida ispaljivanje, samo uz potvrđeno punjenje.
+- **CAP_V → VCAP_SENSE** (RA0, ADC): napon C1. Djelitelj (prijedlog 1 MΩ / 33 kΩ) je **na strani topa**, pa na J2 dolazi najviše ~3.3 V. Na ploči: R5 = 1k u seriji, D1 = zener 3.3 V (BZT52C3V3) štiti ulaz, R7 se ne ugrađuje.
 - Pull-down otpornici R3 (TOP_CHARGE) i R4 (TOP_FIRE), 10k: drže linije na nuli dok ih PIC ne preuzme (reset, programiranje).
-- Na napajanju topa su osigurač F1 (vrijednost **TBD**) i kratkospojnik JP1. Bleeder otpornik i prekidač nisu na šemi (**TBD**).
-- Ograničenje napona kondenzatora (**TBD**).
-- Kratkospojnikom JP1 se napajanje topa odvaja od ploče.
+- **F1 se ne ugrađuje i JP1 se ne stavlja**: VBAT_TOP (J2, pin 1) se ne koristi.
+- Napon kondenzatora ograničava sam kit (najviše ~51 V, izmjereno). Kondenzator se prazni kroz otpornike kita (480 kΩ) desetinama minuta; K1 na kitu isključuje punjenje.
+- Struja ispaljivanja (~34 A) teče samo kroz kit, ne kroz našu ploču.
+- Prilagođenje kita (prekidači i djelitelj) je u issue-u #59.
 - Konektor topa je J2 (raspored u odjeljku 6).
 ---
  
@@ -267,10 +268,11 @@ Prsti su na gornjoj strani ploče (F.Cu), a kontakti u JoyCar utoru su samo s go
 - **R5 i R7** su djelitelj napona: smanjuju napon kondenzatora topa (CAP_V, viši od 3,3 V) na VCAP_SENSE, koji PIC mjeri na RA0 (ADC). Odnos se bira tako da pri najvećem naponu kondenzatora VCAP_SENSE ne pređe 3,3 V.
 - **D1 (zener dioda)** štiti RA0: ako napon na VCAP_SENSE ipak poraste preko njenog napona (npr. zbog kvara ili pogrešnog djelitelja), dioda provodi i ograničava ga.
  
-**Otvoreno:**
-- napon i struja topa (kad se top dobije), a od njih zavise vrijednosti F1, R5, R7 i D1 (**TBD**);
-- ako je napon kondenzatora visok, kroz J2 i R5 ide taj napon, pa konektor, otpornik i razmaci na ploči moraju biti predviđeni za njega (**TBD**);
-- bleeder otpornik za pražnjenje kondenzatora i prekidač nisu na šemi (**TBD**).
+**Odluke nakon dolaska topa (kit HU-064A, mjerenja 1.12.2026):**
+- top ima svoje baterije, pa se F1 ne ugrađuje, a JP1 se ne stavlja;
+- djelitelj napona kondenzatora je na strani topa (na J2 najviše ~3.3 V), pa je R5 = 1k (serijska zaštita), R7 se ne ugrađuje, a D1 je zener 3.3 V (BZT52C3V3);
+- napon kondenzatora je najviše ~51 V i ne dolazi na ploču, pa razmaci na ploči nisu kritični;
+- kondenzator se prazni kroz otpornike kita, a K1 na kitu isključuje punjenje.
  
 ### 9.3 Neugrađeni dijelovi (DNP)
  
@@ -279,10 +281,12 @@ Prsti su na gornjoj strani ploče (F.Cu), a kontakti u JoyCar utoru su samo s go
 | R12 | 10k | Donji dio djelitelja na VBAT_SENSE (uz R11 0 Ω) |
 | R14, R16 | 10k | Pull-up na SDA i SCL (JoyCar ih već ima, ostaju neugrađeni) |
 | R17 | 0 Ω | Premosnica između EDGE_3V i +3.3V (dok se ne provjeri smjer napajanja) |
+| R7 | — | Donji otpornik djelitelja za VCAP_SENSE (djelitelj je na strani topa) |
+| F1 | — | Osigurač na napajanju topa (top ima svoje baterije, VBAT_TOP se ne koristi) |
  
 Spisak svih dijelova sa vrijednostima i footprintima je u `components.md`, odjeljak 3.
  
-**Stanje:** footprinti su dodijeljeni svim dijelovima (ivični konektor J5: `vihor:MicroBit_EdgeFingers_9`). Privremen je footprint za D1 (zener dioda: napon i tačan model još nisu izabrani, pa je footprint SOD-123 privremen). ERC je ponovljen u PR #47 (22.11.2026): bez grešaka. Ranije upozorenje o četiri žice spojene u jednoj tački (kod C1) odnosi se samo na preglednost crteža; isključene su provjere SPICE modela (šema se ne simulira) i slaganja footprinta sa filterima simbola.
+**Stanje:** footprinti su dodijeljeni svim dijelovima (ivični konektor J5: `vihor:MicroBit_EdgeFingers_9`). D1 je zener BZT52C3V3 (SOD-123). ERC je ponovljen u PR #47 (22.11.2026): bez grešaka. Ranije upozorenje o četiri žice spojene u jednoj tački (kod C1) odnosi se samo na preglednost crteža; isključene su provjere SPICE modela (šema se ne simulira) i slaganja footprinta sa filterima simbola.
 
 ---
 
@@ -403,24 +407,21 @@ Pin 1 svakog konektora je označen na natpisu ploče (oznaka iz footprinta). Naz
 
 ### 10.8 Kratkospojnik JP1
 
-JP1 spaja napajanje topa (VBAT iza osigurača F1) sa konektorom J2. Bez kratkospojnika top nema napajanje, a ostatak ploče radi normalno.
+JP1 spaja VBAT (iza osigurača F1) sa pinom 1 konektora J2. Top (kit HU-064A) ima svoje baterije, pa se **JP1 ne stavlja**, a F1 se ne ugrađuje. Mjesta na ploči ostaju za slučaj da se top kasnije napaja sa ploče.
 
-JP1 se **skida**:
-- kad top nije priključen,
-- pri programiranju i prvom uključenju,
-- pri bilo kakvom radu na topu (kondenzator topa može biti napunjen).
+Pri bilo kakvom radu na topu: kondenzator kita može biti napunjen i kad je K1 isključen. Prvo ispaliti (K2) i izmjeriti napon na C1 (ispod 5 V).
 
 ### 10.9 Sastavljanje
 
 Redoslijed lemljenja:
 1. IC1 (SOIC-28), pazeći na pin 1.
-2. Otpornici i kondenzatori 0805, D2 (LED), F1 (1206).
+2. Otpornici i kondenzatori 0805, D2 (LED), D1 (zener, SOD-123).
 3. Provjera kratkog spoja između +3.3V i GND (prije daljeg lemljenja).
-4. SW1, konektori J1, J2, J3, J4, J6, JP1.
+4. SW1, konektori J1, J2, J3, J4, J6 (JP1 po želji, kapica se ne stavlja).
 5. C1 (100 µF, radijalni).
 6. Ženska letvica 2 × 4 za ESP-01.
 
-Ne ugrađuju se (DNP): R12, R14, R16 i R17 (razlozi u odjeljku 9.3). Dijelovi za top (F1, R5, R7, D1) ugrađuju se kad se odrede vrijednosti (**TBD**).
+Ne ugrađuju se (DNP): F1, R7, R12, R14, R16 i R17 (razlozi u odjeljku 9.3). Za top se ugrađuju R5 (1k) i D1 (BZT52C3V3).
 
 Polaritet:
 | Dio | Oznaka |
@@ -457,7 +458,7 @@ Polaritet:
 3. I2C prema JoyCar-u: motori se okreću.
 4. WiFi: ESP-01 se spaja na mrežu i šalje poruku TCP serveru.
 
-Test programi u `firmware/tests/` su pisani za razvojnu ploču (dsPIC33), pa ih za PIC24 treba prilagoditi (**TBD**).
+Biblioteke komponenti su u `firmware/lib/`, a jedinični testovi u `firmware/tests/`; pisani su i provjereni za razvojnu ploču EasyPIC Fusion v7 (dsPIC33, XC-DSC). Za PIC24 na ploči Vihor mijenjaju se `board.h` i osnovni drajveri (kompajler XC16). Stari mikroC testovi su u `firmware/legacy/`.
 
 ### 10.11 Proizvodnja
 
