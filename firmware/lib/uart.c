@@ -6,6 +6,7 @@
  */
 #include "board.h"
 #include "uart.h"
+#include <libpic30.h>    /* __delay32 */
 
 typedef struct {
     volatile uint8_t  rx[UART_RX_SIZE];
@@ -43,6 +44,7 @@ void uart_init(uint8_t id, uint32_t baud)
         IPC2bits.U1RXIP = 5; IPC3bits.U1TXIP = 3;
         U1MODEbits.UARTEN = 1;
         U1STAbits.UTXEN = 1;
+        __delay32(FCY / baud + 1);          /* jedno trajanje bita prije prvog znaka (Microchip primjer) */
     } else {
         TRISFbits.TRISF4 = 1;               /* U2RX ulaz */
         U2MODE = 0;
@@ -53,6 +55,7 @@ void uart_init(uint8_t id, uint32_t baud)
         IPC7bits.U2RXIP = 5; IPC7bits.U2TXIP = 3;
         U2MODEbits.UARTEN = 1;
         U2STAbits.UTXEN = 1;
+        __delay32(FCY / baud + 1);          /* jedno trajanje bita prije prvog znaka (Microchip primjer) */
     }
     rx_irq(i, true);
 }
