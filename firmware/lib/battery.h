@@ -2,7 +2,7 @@
  * battery.h - napon baterija vozila (4 x AA) preko JoyCar kontakta P2
  *
  * JoyCar ima djelitelj napona baterije na kontaktu P2 (jumper BAT/P2 mora biti na BAT).
- * Izmjereno ranije: oko 2.6 V na P2 pri V_BAT = 6.45 V (omjer oko 0.4), pa P2 ostaje
+ * Izmjereno 15.12.2026: 2.09 V na P2 pri V_BAT = 5.80 V (omjer oko 0.36), pa P2 ostaje
  * ispod 3.3 V i spaja se direktno na ADC ulaz.
  *
  * Rad bez blokiranja: battery_update() se poziva u glavnoj petlji, a mjerenje se radi
@@ -21,9 +21,10 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/* Omjer V_BAT / V_P2 x 1000. Iz ranijeg mjerenja 6.45 V / 2.6 V = 2.48.
-   Tacnu vrijednost odrediti testom (test_battery.c): multimetrom izmjeriti V_BAT,
-   a program ispisuje napon na P2. Omjer = V_BAT / V_P2. */
+/* Omjer V_BAT / V_P2 x 1000.
+   Test 15.12.2026: V_BAT = 5.80 V (multimetar), P2 = 2.09 V (ADC, multimetar ~2.1 V)
+   -> 2.775. Ranije zapisano 6.45 V / 2.6 V = 2.48 se ne slaze; provjeriti jos jednom
+   sa svjezim baterijama (test_battery.c ispisuje P2, omjer = V_BAT / V_P2). */
 #define BATTERY_RATIO_X1000   2775U
 
 /* Procenat: linearno izmedju praznih i punih baterija (prijedlog, provjeriti).
