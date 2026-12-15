@@ -4,8 +4,8 @@
 #include "board.h"
 
 #if defined(BOARD_EASYPIC)
-/* dsPIC33FJ256GP710A: primarni oscilator XT (kristal 8 MHz), bez PLL-a */
-#pragma config FNOSC = PRI       /* pocetni oscilator: primarni */
+/* dsPIC33FJ256GP710A: unutrasnji oscilator FRC 7.37 MHz, bez PLL-a (vidi board.h) */
+#pragma config FNOSC = FRC       /* pocetni oscilator: FRC */
 #pragma config IESO = OFF        /* bez dvobrzinskog starta */
 #pragma config POSCMD = XT       /* XT mod (3-10 MHz) */
 #pragma config OSCIOFNC = OFF    /* OSC2 je izlaz oscilatora */

@@ -4,8 +4,9 @@
  * Trenutno: EasyPIC Fusion v7 sa dsPIC33FJ256GP710A (kompajler XC-DSC).
  * Kasnije: ploca Vihor sa PIC24FJ64GA702 (kompajler XC16) - poseban dio ispod.
  *
- * Takt: kristal 8 MHz bez PLL-a -> Fosc = 8 MHz, Fcy = Fosc / 2 = 4 MHz.
- * (Potvrdjeno ranijim testovima: UART 9600 sa BRGH = 1 i BRG = 103.)
+ * Takt: unutrasnji FRC 7.37 MHz bez PLL-a -> Fosc = 7.37 MHz, Fcy = Fosc / 2 = 3.685 MHz.
+ * Isti takt su koristili raniji mikroC testovi. Sa kristalom (FNOSC = PRI, Fcy 4 MHz)
+ * UART na 9600 nije radio (test 15.12.2026), pa tacna frekvencija kristala nije potvrdjena.
  */
 #ifndef BOARD_H
 #define BOARD_H
@@ -13,7 +14,7 @@
 #define BOARD_EASYPIC 1
 /* #define BOARD_VIHOR 1 */
 
-#define FCY 4000000UL           /* mora biti prije <libpic30.h> */
+#define FCY 3685000UL           /* FRC 7.37 MHz / 2; mora biti prije <libpic30.h> */
 
 #include <xc.h>
 #include <stdint.h>

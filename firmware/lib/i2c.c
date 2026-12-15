@@ -2,7 +2,7 @@
  * i2c.c - I2C1 master za dsPIC33F
  *
  * Brzina: I2C1BRG = Fcy / Fscl - Fcy / 10 000 000 - 1
- *   100 kHz pri Fcy = 4 MHz -> 39,  400 kHz -> 9
+ *   100 kHz pri Fcy = 3.685 MHz -> 35 (~101 kHz),  400 kHz -> 8
  */
 #include "board.h"
 #include "tick.h"

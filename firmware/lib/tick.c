@@ -1,6 +1,6 @@
 /*
  * tick.c - Timer1 sa prekidom svake 1 ms
- * Fcy = 4 MHz, djelitelj 1:1 -> PR1 = 4000 - 1
+ * Fcy = 3.685 MHz, djelitelj 1:1 -> PR1 = 3685 - 1
  */
 #include "board.h"
 #include "tick.h"

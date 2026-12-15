@@ -2,7 +2,7 @@
  * uart.c - UART1 i UART2 za dsPIC33F (EasyPIC Fusion v7)
  *
  * Baud: BRGH = 1, UxBRG = Fcy / (4 * baud) - 1
- *   9600 bauda pri Fcy = 4 MHz -> UxBRG = 103 (greska 0.16 %)
+ *   9600 bauda pri Fcy = 3.685 MHz -> UxBRG = 95 (greska 0.04 %)
  */
 #include "board.h"
 #include "uart.h"

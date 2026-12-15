@@ -90,7 +90,7 @@ int main(void)
         if (c >= 0) {
             if (c == 's') i2c_skeniranje();
             else if (c == 'a') adc_mjerenje();
-            else uart_putc(DBG, (char)c);
+            else if (c >= 0x20 && c <= 0x7E) uart_putc(DBG, (char)c);   /* samo obicni znakovi: kontrolni znakovi bi napravili petlju sa terminalom */
         }
     }
     return 0;
