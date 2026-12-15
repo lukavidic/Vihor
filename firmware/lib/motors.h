@@ -20,14 +20,16 @@
 
 #define MOTORS_I2C_ADDR   0x70
 
-/* Izmjereno na vozilu (hwsw-interface.md, 4.2): motori krecu od PWM ~80-110,
-   koristan opseg je 120-255. Za 1 % brzine salje se MOTORS_PWM_MIN, za 100 % 255. */
+/* Izmjereno na vozilu (hwsw-interface.md, 4.2): motori krecu od PWM ~80-110;
+   test 15.12.2026 (komanda 'k'): oba krecu oko 100. Koristan opseg je 120-255.
+   Za 1 % brzine salje se MOTORS_PWM_MIN, za 100 % 255. */
 #define MOTORS_PWM_MIN    120
 #define MOTORS_PWM_MAX    255
 
 /* Kompenzacija razlike motora u procentima (0 = bez kompenzacije).
    Lijevi motor krece prije desnog, pa se lijevi po potrebi usporava.
-   Vrijednost se odredjuje testom (test_motors.c, komanda 'k'). */
+   Test 15.12.2026: oba motora krecu oko PWM 100, nekad jedan prije, nekad drugi,
+   pa kompenzacija za sada nije potrebna. Provjeriti ponovo na podu. */
 #define MOTORS_BIAS_L     0
 #define MOTORS_BIAS_R     0
 
