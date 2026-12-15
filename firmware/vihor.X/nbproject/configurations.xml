@@ -9,6 +9,7 @@
       <itemPath>../lib/i2c.h</itemPath>
       <itemPath>../lib/tick.h</itemPath>
       <itemPath>../lib/uart.h</itemPath>
+      <itemPath>../lib/motors.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -27,7 +28,8 @@
       <itemPath>../lib/i2c.c</itemPath>
       <itemPath>../lib/tick.c</itemPath>
       <itemPath>../lib/uart.c</itemPath>
-      <itemPath>../tests/test_osnova.c</itemPath>
+      <itemPath>../lib/motors.c</itemPath>
+      <itemPath>../tests/test_motors.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
