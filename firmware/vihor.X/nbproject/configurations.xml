@@ -33,7 +33,7 @@
       <itemPath>../lib/motors.c</itemPath>
       <itemPath>../lib/battery.c</itemPath>
       <itemPath>../lib/obstacle.c</itemPath>
-      <itemPath>../tests/test_obstacle.c</itemPath>
+      <itemPath>../tests/test_i2c.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
