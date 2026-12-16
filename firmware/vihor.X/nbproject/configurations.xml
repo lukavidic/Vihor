@@ -12,6 +12,7 @@
       <itemPath>../lib/motors.h</itemPath>
       <itemPath>../lib/battery.h</itemPath>
       <itemPath>../lib/obstacle.h</itemPath>
+      <itemPath>../lib/coilgun.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -33,7 +34,8 @@
       <itemPath>../lib/motors.c</itemPath>
       <itemPath>../lib/battery.c</itemPath>
       <itemPath>../lib/obstacle.c</itemPath>
-      <itemPath>../tests/test_i2c.c</itemPath>
+      <itemPath>../tests/test_coilgun.c</itemPath>
+      <itemPath>../lib/coilgun.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
