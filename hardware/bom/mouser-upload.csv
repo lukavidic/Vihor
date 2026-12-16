@@ -11,3 +11,11 @@ LTST-C171GKT,Lite-On,5,D2 LED,LED zelena 0805
 60900213421,Wurth Elektronik,3,JP1 kapica,Jumper kapica 2.54mm
 61300821821,Wurth Elektronik,2,U1 podnozje,Letvica zenska 2x4 2.54mm
 BZT52C3V3-7-F,Diodes Incorporated,5,D1 zener,Zener 3.3V SOD-123
+IRLZ44NPBF,Infineon,2,Top MOSFET punjenje,MOSFET N 55V logic level TO-220
+"BT151-500R,127",WeEn Semiconductors,2,Top tiristor pucanje,Tiristor 500V 12A TO-220
+1N5408,Diotec Semiconductor,2,Top dioda preko kalema,Dioda 1000V 3A DO-201
+MFR-25FRF52-1M,Yageo,5,Top djelitelj 1M,Otpornik 1M 1/4W THT
+MFR-25FRF52-33K,Yageo,5,Top djelitelj 33k,Otpornik 33k 1/4W THT
+MFR-25FRF52-1K,Yageo,5,Top 1k,Otpornik 1k 1/4W THT
+MFR-25FRF52-150R,Yageo,5,Top 150R,Otpornik 150R 1/4W THT
+MFR-25FRF52-100R,Yageo,5,Top 100R,Otpornik 100R 1/4W THT
