@@ -9,6 +9,7 @@
       <itemPath>../lib/i2c.h</itemPath>
       <itemPath>../lib/tick.h</itemPath>
       <itemPath>../lib/uart.h</itemPath>
+      <itemPath>../lib/motors.h</itemPath>
       <itemPath>../lib/battery.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -28,8 +29,9 @@
       <itemPath>../lib/i2c.c</itemPath>
       <itemPath>../lib/tick.c</itemPath>
       <itemPath>../lib/uart.c</itemPath>
+      <itemPath>../lib/motors.c</itemPath>
+      <itemPath>../tests/test_motors.c</itemPath>
       <itemPath>../lib/battery.c</itemPath>
-      <itemPath>../tests/test_battery.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
