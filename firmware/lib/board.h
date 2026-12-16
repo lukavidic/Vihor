@@ -39,6 +39,17 @@
 /* I2C1: RG2 = SCL1, RG3 = SDA1 (pull-up otpornici su na JoyCar ploci) */
 #define I2C_HZ          100000UL
 
+/* Pinovi I2C1 za oporavak magistrale (i2c_bus_clear): dok je modul iskljucen,
+   biblioteka sama "klika" SCL. Linije se samo spustaju na 0 (TRIS = 0, LAT = 0)
+   ili otpuste (TRIS = 1); na 1 ih vuku pull-up otpornici na JoyCar ploci.
+   EasyPIC: SCL1 = RG2, SDA1 = RG3. Ploca Vihor: SCL1 = RB8, SDA1 = RB9. */
+#define I2C_SCL_TRIS    TRISGbits.TRISG2
+#define I2C_SCL_LAT     LATGbits.LATG2
+#define I2C_SCL_PORT    PORTGbits.RG2
+#define I2C_SDA_TRIS    TRISGbits.TRISG3
+#define I2C_SDA_LAT     LATGbits.LATG3
+#define I2C_SDA_PORT    PORTGbits.RG3
+
 /* ADC: kanal za test osnovnih drajvera (AN15 = RB15) */
 #define TEST_ADC_CH     15
 #define ADC_VREF_MV     3300U   /* AVDD = 3.3 V */

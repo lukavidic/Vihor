@@ -3,8 +3,12 @@
  *
  * Brzina: I2C1BRG = Fcy / Fscl - Fcy / 10 000 000 - 1
  *   100 kHz pri Fcy = 3.685 MHz -> 35 (~101 kHz),  400 kHz -> 8
+ *
+ * Oporavak magistrale (i2c_bus_clear): standardni postupak iz I2C specifikacije
+ * (NXP UM10204, "bus clear"): 9 impulsa na SCL, pa STOP.
  */
 #include "board.h"
+#include <libpic30.h>    /* __delay32 */
 #include "tick.h"
 #include "i2c.h"
 
@@ -22,23 +26,78 @@
 
 static uint16_t saved_brg;
 
+static uint16_t saved_con;
+
+/* pola periode SCL-a pri oporavku: 5 us (~100 kHz) */
+static void half_bit(void)
+{
+    __delay32(FCY / 200000UL + 1);
+}
+
+/* SCL pusten na 1; uredjaj smije kratko drzati SCL na 0 (clock stretching), najvise ~100 us */
+static void scl_release(void)
+{
+    I2C_SCL_TRIS = 1;
+    for (uint8_t k = 0; k < 20 && !I2C_SCL_PORT; k++) half_bit();
+}
+
+int8_t i2c_bus_clear(void)
+{
+
+    I2C1CONbits.I2CEN = 0;          /* modul iskljucen: pinovi su obicni portovi */
+    I2C_SCL_LAT = 0;
+    I2C_SDA_LAT = 0;
+    I2C_SDA_TRIS = 1;               /* SDA pusten */
+    scl_release();
+    half_bit();
+    if (!I2C_SCL_PORT) return I2C_ERR_BUS;  /* SCL na 0: nema pull-up-a (JoyCar iskljucen), nema smisla klikati */
+
+    bool bila_zaglavljena = !I2C_SDA_PORT;
+
+    /* Uvijek 9 impulsa: uredjaj koji je usred slanja bajta zavrsi ga i na 9. taktu vidi NACK
+       (SDA pusten), pa prestane slati. Ne staje se cim SDA postane 1, jer to moze biti
+       samo bit 1 usred bajta (test 16.12.2026: tada STOP ne prodje). */
+    for (uint8_t k = 0; k < 9; k++) {
+        I2C_SCL_TRIS = 0;           /* SCL = 0 */
+        half_bit();
+        scl_release();              /* SCL = 1 */
+        half_bit();
+    }
+
+    /* STOP: SDA 0 -> 1 dok je SCL = 1 */
+    I2C_SCL_TRIS = 0;
+    half_bit();
+    I2C_SDA_TRIS = 0;
+    half_bit();
+    scl_release();
+    half_bit();
+    I2C_SDA_TRIS = 1;
+    half_bit();
+
+    if (!(I2C_SDA_PORT && I2C_SCL_PORT)) return I2C_ERR_BUS;
+    return bila_zaglavljena ? 1 : 0;
+}
+
 static void i2c_recover(void)
 {
-    I2C1CONbits.I2CEN = 0;          /* gasi modul: oslobadja SCL i SDA */
-    I2C1STATbits.BCL = 0;
-    I2C1STATbits.IWCOL = 0;
+    i2c_bus_clear();                /* gasi modul i oslobadja magistralu */
+    I2C1CON = saved_con;            /* modul je jos iskljucen (I2CEN = 0 u saved_con) */
+    I2C1STAT = 0;                   /* brise BCL, IWCOL */
     I2C1BRG = saved_brg;
     I2C1CONbits.I2CEN = 1;
 }
 
-void i2c_init(uint32_t hz)
+int8_t i2c_init(uint32_t hz)
 {
     saved_brg = (uint16_t)(FCY / hz - FCY / 10000000UL - 1UL);
     I2C1CON = 0;
-    I2C1BRG = saved_brg;
     I2C1CONbits.DISSLW = (hz <= 100000UL) ? 1 : 0;   /* kontrola nagiba samo za 400 kHz */
+    saved_con = I2C1CON;
+    I2C1BRG = saved_brg;
     I2C1STAT = 0;
+    int8_t r = i2c_bus_clear();     /* npr. MCU resetovan usred citanja: uredjaj jos drzi SDA */
     I2C1CONbits.I2CEN = 1;
+    return r;
 }
 
 static int8_t bus_idle(void)
@@ -50,6 +109,10 @@ static int8_t bus_idle(void)
 
 static int8_t start(void)
 {
+    /* Prije START-a magistrala mora biti slobodna (SCL = 1, SDA = 1) i modul ukljucen.
+       Inace (npr. uredjaj drzi SDA na 0) prvo oporavak; bez ovoga iskljucen modul
+       "potvrdi" svaku adresu, jer nema ni timeout-a ni kolizije. */
+    if (!I2C1CONbits.I2CEN || !I2C_SDA_PORT || !I2C_SCL_PORT) i2c_recover();
     int8_t r = bus_idle();
     if (r) return r;
     I2C1CONbits.SEN = 1;
