@@ -47,6 +47,27 @@
    Na ploci Vihor isti signal ide na RA1 (AN1). */
 #define BATTERY_ADC_CH  15
 
+/* HC-SR04 (JoyCar US zaglavlje): TRIG = kontakt P8, ECHO = kontakt P12.
+   Na EasyPIC-u su izabrani samo digitalni pinovi, jer oni podnose 5 V
+   (TRIG linija miruje na ~5 V). Oba preko serijskog otpornika 1k, kao R18 i R13 na ploci.
+   ECHO se mjeri prekidom. Dva nacina (izbor ovdje):
+   - OBST_USE_CN: prekid "promjena stanja" (Change Notification), bilo koja ivica;
+     EasyPIC: RD4 (CN13), donja polovina PORTD kao RD1 iz starog testa (legacy/hcsr04_test.c).
+     Na RA14, RA15 i RD13 (gornje polovine portova) linija stoji na ~1 V i ne radi.
+   - bez OBST_USE_CN: vanjski prekid INTx sa izborom ivice; ploca Vihor: ECHO = RB7 (INT0).
+   Na ploci Vihor: TRIG = RB6, ECHO = RB7 (INT0). */
+#define OBST_TRIG_TRIS  TRISDbits.TRISD0
+#define OBST_TRIG_LAT   LATDbits.LATD0
+#define OBST_USE_CN     1
+#define OBST_ECHO_TRIS  TRISDbits.TRISD4
+#define OBST_ECHO_PORT  PORTDbits.RD4
+#define OBST_ECHO_LAT   LATDbits.LATD4        /* samo za test pina (komande h/l u testu) */
+#define OBST_CN_EN      CNEN1bits.CN13IE      /* RD4 = CN13 */
+#define OBST_INT_IF     IFS1bits.CNIF
+#define OBST_INT_IE     IEC1bits.CNIE
+#define OBST_INT_IP     IPC4bits.CNIP
+#define OBST_INT_ISR    _CNInterrupt
+
 #endif /* BOARD_EASYPIC */
 
 void board_init(void);
