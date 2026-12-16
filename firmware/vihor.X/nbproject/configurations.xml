@@ -10,6 +10,7 @@
       <itemPath>../lib/tick.h</itemPath>
       <itemPath>../lib/uart.h</itemPath>
       <itemPath>../lib/motors.h</itemPath>
+      <itemPath>../lib/battery.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -30,6 +31,7 @@
       <itemPath>../lib/uart.c</itemPath>
       <itemPath>../lib/motors.c</itemPath>
       <itemPath>../tests/test_motors.c</itemPath>
+      <itemPath>../lib/battery.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>

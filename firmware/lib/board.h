@@ -43,6 +43,10 @@
 #define TEST_ADC_CH     15
 #define ADC_VREF_MV     3300U   /* AVDD = 3.3 V */
 
+/* Napon baterije: JoyCar kontakt P2 (jumper na BAT) -> RB15 (AN15).
+   Na ploci Vihor isti signal ide na RA1 (AN1). */
+#define BATTERY_ADC_CH  15
+
 #endif /* BOARD_EASYPIC */
 
 void board_init(void);
