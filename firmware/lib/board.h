@@ -79,6 +79,16 @@
 #define OBST_INT_IP     IPC4bits.CNIP
 #define OBST_INT_ISR    _CNInterrupt
 
+/* Top (kit HU-064A, konektor J2). Ploca Vihor: TOP_CHARGE = RA3, TOP_FIRE = RA4,
+   CAP_V = RA0 (AN0) preko R5 (1k) i zenera D1.
+   EasyPIC (test bez kita): CHARGE = RD2, FIRE = RD3 (vide se na LED-ovima PORTD),
+   CAP_V = RB14 (AN14); LED-ovi za PORTB moraju biti iskljuceni, jer bi opteretili ulaz. */
+#define COIL_CHARGE_TRIS  TRISDbits.TRISD2
+#define COIL_CHARGE_LAT   LATDbits.LATD2
+#define COIL_FIRE_TRIS    TRISDbits.TRISD3
+#define COIL_FIRE_LAT     LATDbits.LATD3
+#define COIL_ADC_CH       14
+
 #endif /* BOARD_EASYPIC */
 
 void board_init(void);
