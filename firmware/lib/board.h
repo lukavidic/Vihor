@@ -89,6 +89,15 @@
 #define COIL_FIRE_LAT     LATDbits.LATD3
 #define COIL_ADC_CH       14
 
+/* IR Distance Click (#68): mikroBUS 1. OUT (pin AN) -> RB8 (AN8), EN (pin RST) -> RC1.
+   Senzor se napaja sa 3.3 V (jumperi PWR SEL na 3V3), pa je izlaz do oko 2 V.
+   LED-ovi i pull-up/pull-down za PORTB moraju biti iskljuceni, jer bi opteretili ulaz.
+   Ploca Vihor: OUT = RB2 (AN4), EN = RB3. */
+#define IR_ADC_CH         8
+#define IR_EN_TRIS        TRISCbits.TRISC1
+#define IR_EN_LAT         LATCbits.LATC1
+
+
 #endif /* BOARD_EASYPIC */
 
 void board_init(void);
