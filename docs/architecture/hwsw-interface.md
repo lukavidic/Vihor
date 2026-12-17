@@ -1,7 +1,7 @@
 # Interfejs sistema (HW/SW)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.25 (nacrt)
+**Verzija:** 0.26 (nacrt)
 **Svrha:** Zajednički dogovor hardverskog i softverskog tima: napajanje, pinovi mikrokontrolera, konektori i komunikacioni protokol. Svaka promjena pinova ili protokola ide prvo kroz izmjenu ovog dokumenta, uz saglasnost oba tima.
  
 Vrijednosti označene sa **TBD** treba potvrditi (profesor, JoyCar dokumentacija, datasheet).
@@ -359,37 +359,16 @@ Ispitivanje na našoj ploči i sa PIC24FJ64GA702 ostaje za prototip.
 - **WiFi:** ESP8266 u station modu, spaja se na mrežu preko AT komandi (`AT+CWMODE=1`, `AT+CWJAP`).
 - **UART:** PIC ↔ ESP8266, **9600 baud**, 8N1. Brzina 115200 nije upotrebljiva na taktu od 8 MHz: odstupanje je oko 3.5 % i modul tada ne razumije komande (ispitano).
 - **Debug UART:** RB11 (DEBUG_TX), UART2 preko PPS-a, na konektoru J4; samo slanje sa PIC-a, brzina **TBD**.
-- **TCP:** vozilo je **klijent**, aplikacija na računaru je **server** (port **TBD**, u testu 8084).
+- **TCP:** vozilo je **klijent**, aplikacija na računaru je **server**, port **8084**.
 - SSID, lozinka i IP adresa računara čuvaju se u konfiguracionoj datoteci (`config.h`), a ne u ovom dokumentu.
-### 7.2 Komande (aplikacija → vozilo)
-Poruke su tekstualne i završavaju znakom novog reda (`\n`).
- 
-| Komanda | Značenje |
-|---|---|
-| `START\n` | Pokreće obje mašine stanja |
-| `STOP\n` | Zaustavlja vozilo, razoružava top, vraća mašine u IDLE |
- 
-### 7.3 Log poruke (vozilo → aplikacija)
- 
-```
-[vrijeme s] NIVO modul: poruka\n
-```
- 
-Primjeri:
-```
-[10.1s] WARN  BAT: Baterija ispod 30%
-[10.2s] INFO  NAV: STATE=NAV_SLOW (Baterija < 30%)
-[12.4s] INFO  STATE=TRACK dist=830mm
-[13.1s] INFO  FIRE
-[13.2s] ERROR CAP voltage low
-[15.0s] ERROR BAT: Napon ispod 4.0V, ulazak u FAILSAFE
-```
- 
-| Polje   | Opis                                                               |
-|---------|--------------------------------------------------------------------|
-| vrijeme | sekunde od starta, npr. `12.4s`                                    |
-| NIVO    | `INFO`, `WARN`, `ERROR`                                            |
-| modul   | Opciono, skraćenica modula (npr. `SYS`, `NAV`, `MOT`, `BAT`, `TUR`)|
-| poruka  | slobodan tekst ili `KLJUČ=vrijednost` parovi                       |
+### 7.2 Komande i log poruke
+
+Tačan format je u posebnom dokumentu [app-interface.md](app-interface.md): komande, format reda, lista modula, sve poruke sa primjerima, tok veze i prekid veze. Ovdje je samo sažetak.
+
+- Poruke su tekstualne, samo ASCII, jedan red po poruci, završavaju sa `\n`, najviše 100 bajtova.
+- **Komande (aplikacija → vozilo):** `START`, `STOP` i `PING` (provjera veze, svake sekunde).
+- **Log poruke (vozilo → aplikacija):** `[vrijeme s] NIVO MODUL: tijelo`, npr. `[30.0s] WARN BAT: LOW BAT=29 VBAT=5.06`. Vrijeme je od uključenja vozila, a modul je obavezan.
+- **Stanje vozila** stiže svake sekunde (`STAT`).
+- **Prekid veze:** ako vozilo 3 s ne primi ništa od aplikacije, ulazi u FAILSAFE (NFR-04) i ponovo se spaja. Nastavlja tek na novi START.
  
 ---

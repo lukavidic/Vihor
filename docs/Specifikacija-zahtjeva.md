@@ -1,7 +1,7 @@
 # Specifikacija zahtjeva (Requirements specification)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.13 (nacrt)
+**Verzija:** 0.14 (nacrt)
 **Napomena:** Vrijednosti označene sa **TBD** treba potvrditi sa profesorom ili mjerenjem.
  
 ---
@@ -142,16 +142,18 @@ Mašine su nezavisne jer upravljaju različitim dijelovima (motori i kula). Kad 
  
 ---
  
-## 4. Format log poruka (prijedlog)
+## 4. Format log poruka
  
 ```
-[vrijeme s] NIVO modul: poruka
-[12.4s] INFO  STATE=TRACK dist=830mm
-[13.1s] INFO  FIRE
-[13.2s] ERROR CAP voltage low
+[vrijeme s] NIVO MODUL: tijelo
+[11.0s] INFO TUR: STATE=TRACK DIST=830 ANGLE=-20
+[53.0s] INFO GUN: FIRE VCAP=39.8
+[60.0s] ERROR GUN: FAULT REASON=NO_RISE
 ```
  
-Komande aplikacije: `START\n`, `STOP\n`. Poruke se završavaju znakom novog reda.
+Komande aplikacije: `START\n`, `STOP\n` i `PING\n` (provjera veze). Poruke se završavaju znakom novog reda.
+ 
+Tačan format, sve poruke i tok veze su u dokumentu [app-interface.md](architecture/app-interface.md).
  
 ---
  
