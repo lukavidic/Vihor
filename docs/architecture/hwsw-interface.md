@@ -1,7 +1,7 @@
 # Interfejs sistema (HW/SW)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.25 (nacrt)
+**Verzija:** 0.26 (nacrt)
 **Svrha:** Zajednički dogovor hardverskog i softverskog tima: napajanje, pinovi mikrokontrolera, konektori i komunikacioni protokol. Svaka promjena pinova ili protokola ide prvo kroz izmjenu ovog dokumenta, uz saglasnost oba tima.
  
 Vrijednosti označene sa **TBD** treba potvrditi (profesor, JoyCar dokumentacija, datasheet).
@@ -16,7 +16,7 @@ Vrijednosti označene sa **TBD** treba potvrditi (profesor, JoyCar dokumentacija
 | WiFi modul | ESP8266 (ESP-01), AT komande preko UART-a | Potvrđeno i ispitano (AT firmver 1.7.4, 9600 baud) |
 | Senzor za prepreke | HC-SR04 (ultrazvučni) | Potvrđeno |
 | Senzor za metu | IR Distance Click (MikroE, Sharp GP2Y0A60SZ0F, analogni izlaz). Po datasheetu 10–150 cm, izmjereno pouzdano otkrivanje do oko 80 cm (odjeljak 3.1) | Potvrđeno i ispitano |
-| Kula | Okretna kula sa servo motorom SG90, na JoyCar izlazu Servo 1 (kontakt P1). Na kuli su kalem topa sa cijevi, senzor za metu i meta | Potvrđeno. Izmjereni opseg oko 90° (odjeljak 3.2); granica napona SG90 **TBD** |
+| Kula | Okretna kula sa servo motorom SG90, na JoyCar izlazu Servo 1 (kontakt P1). Na kuli su kalem topa sa cijevi, senzor za metu i meta | Potvrđeno. Izmjereni opseg 180° (odjeljak 3.2); granica napona SG90 **TBD** |
 | Motori | JoyCar, sa JoyCar pločom koja sadrži PWM kontroler | Potvrđeno |
 | Napajanje | 4 × 1.5 V AA baterije, naponi 3v3, 5V i V_BAT sa zaglavlja JoyCar ploče | Potvrđeno |
 | Top | Kit HU-064A: kalem sa cijevi na kuli, pločica kita (pretvarač, C1 1000 µF) na šasiji, vlastite baterije 2 × AA | Potvrđeno i ispitano (odjeljak 5) |
@@ -127,11 +127,11 @@ Ispitano sa EasyPIC pločom: signal od 3.3 V direktno sa pina mikrokontrolera, n
 | Provjera | Rezultat |
 |---|---|
 | Reaguje li servo na signal od 3.3 V | Da |
-| Ukupan ugao za impulse od 0.5 do 2.5 ms | Oko 90° (procjena odoka) |
+| Ukupan ugao za impulse od 0.5 do 2.5 ms | 180° (17.12.2026, EasyPIC, krajevi na istoj liniji, sredina pod pravim uglom) |
 | Sredina | Impuls od 1.5 ms |
  
 - PIC može upravljati servom direktno sa RB14, bez pretvarača nivoa.
-- Ukupan ugao od oko 90° znači da kula može pretražiti oko 45° lijevo i desno od sredine. Van tog ugla vozilo traži metu kretanjem (zahtjev FR-05).
+- Ukupan ugao od 180° znači da kula može pretražiti do 90° lijevo i desno od sredine. Koliko od toga kula stvarno smije koristiti (kablovi, dijelovi vozila) provjerava se na vozilu. Van tog ugla vozilo traži metu kretanjem (zahtjev FR-05).
 - **Struja** (strujna kliješta, žica provučena 4 puta, bez opterećenja, napajanje 5 V): u mirovanju ispod rezolucije instrumenta, u pokretu oko 12 do 25 mA prosječno. Kliješta pokazuju prosjek i neprecizna su na malim strujama, pa vršna struja pri pokretanju i struja pod opterećenjem nisu izmjerene (**TBD**).
 - Rad na 6.4 V (zaglavlje Servo 1) nije ispitan (**TBD**).
 ---
