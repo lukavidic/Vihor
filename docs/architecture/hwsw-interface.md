@@ -360,7 +360,7 @@ Ispitivanje na našoj ploči i sa PIC24FJ64GA702 ostaje za prototip.
 - **UART:** PIC ↔ ESP8266, **9600 baud**, 8N1. Brzina 115200 nije upotrebljiva na taktu od 8 MHz: odstupanje je oko 3.5 % i modul tada ne razumije komande (ispitano).
 - **Debug UART:** RB11 (DEBUG_TX), UART2 preko PPS-a, na konektoru J4; samo slanje sa PIC-a, brzina **TBD**.
 - **TCP:** vozilo je **klijent**, aplikacija na računaru je **server**, port **8084**.
-- SSID, lozinka i IP adresa računara čuvaju se u konfiguracionoj datoteci (`config.h`), a ne u ovom dokumentu.
+- SSID, lozinka i IP adresa računara čuvaju se u fajlu `firmware/lib/wifi_secrets.h`, a ne u ovom dokumentu. Fajl nije u repou (naveden je u `firmware/.gitignore`).
 ### 7.2 Komande i log poruke
 
 Tačan format je u posebnom dokumentu [app-interface.md](app-interface.md): komande, format reda, lista modula, sve poruke sa primjerima, tok veze i prekid veze. Ovdje je samo sažetak.

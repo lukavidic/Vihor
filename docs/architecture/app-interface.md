@@ -12,10 +12,10 @@
 |---|---|
 | PC, a ne mobilna aplikacija | Specifikacija traži samo START, STOP i prikaz logova (NFR-08). Na PC-u se logovi lakše prate i čuvaju, a razvoj i testiranje ne traže telefon ni Android/iOS alate. |
 | Java + JavaFX | Radi na Windowsu, Linuxu i macOS-u iz istog koda. Java nam je poznata sa predmeta. JavaFX ima tabelu (`TableView`) za logove, a Maven sa wrapperom (`mvnw`) omogućava pokretanje bez ručne instalacije biblioteka. |
-| PC je TCP server, vozilo je klijent | Sa AT firmverom ESP-01 je klijent najjednostavniji (`AT+CIPSTART`, jedna veza). Za server na ESP-u aplikacija bi morala znati IP vozila, a on se mijenja (DHCP). IP računara je poznat i upisan u `config.h`. Ovako je već ispitano na EasyPIC-u ([hwsw-interface.md](hwsw-interface.md), 7.0). |
+| PC je TCP server, vozilo je klijent | Sa AT firmverom ESP-01 je klijent najjednostavniji (`AT+CIPSTART`, jedna veza). Za server na ESP-u aplikacija bi morala znati IP vozila, a on se mijenja (DHCP). IP računara je poznat i upisan u `firmware/lib/wifi_secrets.h`. Ovako je već ispitano na EasyPIC-u ([hwsw-interface.md](hwsw-interface.md), 7.0). |
 | TCP, a ne UDP | TCP garantuje redosljed i isporuku, pa se START i STOP ne mogu izgubiti, a prekid veze se može otkriti. |
 
-Cijena ovog rješenja: IP računara mora biti upisan u `config.h`, a firewall na računaru mora propustiti port 8084.
+Cijena ovog rješenja: IP računara mora biti upisan u `firmware/lib/wifi_secrets.h` (zajedno sa SSID-om i lozinkom; fajl nije u repou, naveden je u `.gitignore`), a firewall na računaru mora propustiti port 8084.
 
 ---
 
@@ -48,7 +48,7 @@ To je oko 100–200 B/s, ispod 20 % kanala.
 
 - Komande se porede tačno, velikim slovima.
 - Na nepoznatu komandu vozilo odgovara sa `WARN SYS: CMD=UNKNOWN` i ništa ne mijenja.
-- START se odbija (`RES=REJECTED REASON=BAT_LOW`) dok je baterija u kritičnom stanju (FR-13).
+- START se odbija (`RES=REJECTED REASON=BAT`) dok je baterija u kritičnom stanju (FR-13). Razlog je isti kao kod `FAILSAFE REASON=BAT`.
 
 **Dugme SW1 na ploči** radi isto što i komande, a odgovor ima i `SRC=BTN`. Za komande iz aplikacije je `SRC=APP`, ili se `SRC` izostavlja.
 - STOP sa dugmeta radi uvijek.
@@ -140,7 +140,7 @@ U firmveru `STAT` **ne ide u red za slanje**, nego ima jedno svoje mjesto. Novi 
 | `[3.2s] INFO NAV: STATE=NAV_CRUISE` | Svaka promjena stanja vozila |
 | `[9.7s] INFO NAV: STATE=NAV_SLOW REASON=OBSTACLE DIST=620` | `REASON`: `OBSTACLE`, `BAT`. `DIST` je u mm. |
 | `[10.1s] INFO NAV: STATE=NAV_AVOID DIST=240` | |
-| `[11.0s] INFO TUR: STATE=TRACK DIST=830 ANGLE=-20` | Svaka promjena stanja mete. `DIST` je u mm (IR), `ANGLE` u stepenima od sredine (−45 do 45). |
+| `[11.0s] INFO TUR: STATE=TRACK DIST=830 ANGLE=-20` | Svaka promjena stanja mete. `DIST` je u mm (IR), `ANGLE` u stepenima od sredine (−90 do 90). |
 | `[14.2s] INFO GUN: CHARGE VCAP=3.1` | Počelo punjenje |
 | `[52.6s] INFO GUN: READY VCAP=40.0` | Napunjen i spreman |
 | `[53.0s] INFO GUN: FIRE VCAP=39.8` | Ispaljivanje |
