@@ -1,7 +1,7 @@
 # Hardverska arhitektura
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.14 (nacrt)
+**Verzija:** 0.15 (nacrt)
 **Svrha:** Opis hardverskih blokova ploče, njihovih veza, napajanja i konektora. Tačne pinove, I2C adrese i protokol definiše dokument `hwsw-interface.md`, pa se ovdje ne ponavljaju.
  
 **Šema i PCB:** KiCad 10, folder `hardware/Vihor` (šema u odjeljku 9, ploča u odjeljku 10), PDF šeme u `docs/Vihor.pdf`.
@@ -74,7 +74,7 @@ flowchart TB
 | WiFi | ESP8266 (ESP-01) | 3.3 V | UART, AT komande | Veza sa aplikacijom |
 | Senzor za prepreke | HC-SR04 | 5 V | TRIG (linija u mirovanju na oko 5 V), ECHO (na P12 oko 3.3 V, preko čipa W1 na JoyCar ploči) | Detekcija prepreka, na šasiji |
 | Senzor za metu | IR Distance Click (Sharp GP2Y0A60SZ0F) | 3.3 V | analogni OUT, EN | Detekcija mete, na kuli. Po datasheetu 10–150 cm, izmjereno pouzdano do oko 80 cm |
-| Kula | Servo motor SG90 | oko 6.4 V sa zaglavlja Servo 1 (granica napona SG90 **TBD**) | PWM 50 Hz | Okretanje kule, izmjereni opseg oko 90° |
+| Kula | Servo motor SG90 | oko 6.4 V sa zaglavlja Servo 1 (granica napona SG90 **TBD**) | PWM 50 Hz | Okretanje kule, izmjereni opseg 180° |
 | Motori i drajveri | JoyCar ploča | V_BAT | I2C, 0x70 | Kretanje |
 | Izvor | 4 × AA baterije | oko 4–6.4 V | zaglavlje | Napajanje svega |
 | Top | Kit HU-064A (kalem na kuli, pločica kita na šasiji) | vlastite baterije 2 × AA (3 V) | CHARGE, FIRE, VCAP_SENSE | Gađanje; C1 do ~51 V, izmjereno (odjeljak 7) |

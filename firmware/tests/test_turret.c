@@ -12,8 +12,8 @@
  *
  * Povezivanje:
  *   - SW12 prekidaci 1 i 2 ON (USB UART A), terminal 9600 8N1
- *   - servo: narandzasta (signal) -> RD5, crvena -> +5V JoyCar zaglavlja,
- *            smedja -> GND; GND JoyCar-a spojen sa GND EasyPIC-a
+ *   - servo: narandzasta (signal) -> RD5, crvena -> pin 5V na mikroBUS 1,
+ *            smedja -> GND (mikroBUS 1 ili konektor PORTD)
  *   - pull-up/pull-down prekidac za PORTD u srednjem polozaju (iskljucen)
  *   - LED RB0 trepce svake sekunde (program radi)
  */
