@@ -13,6 +13,7 @@
       <itemPath>../lib/battery.h</itemPath>
       <itemPath>../lib/obstacle.h</itemPath>
       <itemPath>../lib/coilgun.h</itemPath>
+      <itemPath>../lib/turret.h</itemPath>
       <itemPath>../lib/target.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -36,8 +37,9 @@
       <itemPath>../lib/battery.c</itemPath>
       <itemPath>../lib/obstacle.c</itemPath>
       <itemPath>../lib/coilgun.c</itemPath>
+      <itemPath>../lib/turret.c</itemPath>
+      <itemPath>../tests/test_turret.c</itemPath>
       <itemPath>../lib/target.c</itemPath>
-      <itemPath>../tests/test_target.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>

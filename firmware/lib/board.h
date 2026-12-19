@@ -27,6 +27,12 @@
 #define LED_LAT         LATBbits.LATB0
 #define LED_TOGGLE()    (LED_LAT ^= 1)
 
+/* Servo kule SG90 (#69): signal na RD5 = OC6, vremenska baza Timer2.
+   RD0-RD4 (OC1-OC5) su zauzeti za HC-SR04 i top, a Timer3 koristi HC-SR04.
+   Ploca Vihor: servo na RB14 (JoyCar kontakt P1). */
+#define SERVO_TRIS      TRISDbits.TRISD5
+#define SERVO_LAT       LATDbits.LATD5
+
 /* UART-ovi (dsPIC33F ima fiksne pinove)
  *   UART1: RF2 = U1RX, RF3 = U1TX  -> ESP-01
  *   UART2: RF4 = U2RX, RF5 = U2TX  -> USB UART A (SW12: prekidaci 1 i 2 ON) -> debug
