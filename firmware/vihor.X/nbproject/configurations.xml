@@ -14,6 +14,7 @@
       <itemPath>../lib/obstacle.h</itemPath>
       <itemPath>../lib/coilgun.h</itemPath>
       <itemPath>../lib/turret.h</itemPath>
+      <itemPath>../lib/target.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -38,6 +39,7 @@
       <itemPath>../lib/coilgun.c</itemPath>
       <itemPath>../lib/turret.c</itemPath>
       <itemPath>../tests/test_turret.c</itemPath>
+      <itemPath>../lib/target.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>

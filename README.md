@@ -24,6 +24,7 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 | [HW/SW interfejs](docs/architecture/hwsw-interface.md) | Napajanje, pinovi mikrokontrolera, JoyCar interfejs, komunikacioni protokol |
 | [Hardverska arhitektura](docs/architecture/hardware.md) | Blok dijagram, napajanje, konektori, mjerenja |
 | [Softverska arhitektura](docs/architecture/software.md) | Moduli firmvera, mašine stanja, aplikacija |
+| [Aplikacija: interfejs i poruke](docs/architecture/app-interface.md) | Komande, format log poruka, tok veze između vozila i aplikacije |
 | [Spisak komponenti](docs/components.md) | Sve komponente sa slikama i osnovnim podacima |
 | [Električna šema (PDF)](docs/Vihor.pdf) | Svi listovi šeme: naslovni list, blok šema i moduli |
 
@@ -51,6 +52,7 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 │   ├── images/                 slike komponenti
 │   ├── resources/              dijagrami (mašine stanja, aktivnosti)
 │   └── architecture/
+│       ├── app-interface.md
 │       ├── hwsw-interface.md
 │       ├── hardware.md
 │       └── software.md
