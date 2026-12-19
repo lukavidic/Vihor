@@ -132,7 +132,7 @@ Mašine su nezavisne jer upravljaju različitim dijelovima (motori i kula). Kad 
 | ID | Zahtjev |
 |---|---|
 | NFR-07 | **Firmver:** modularan (WiFi, senzori udaljenosti, motori, kula, top, mašine stanja), dokumentovan Doxygen komentarima. |
-| NFR-08 | **Aplikacija:** radi na standardnom PC-u (**TBD**) i prikazuje samo START, STOP i prozor sa logovima. |
+| NFR-08 | **Aplikacija:** radi na standardnom PC-u (**TBD**) i prikazuje START, STOP, osnovno stanje vozila (mod, stanja mašina, baterija) i prozor sa logovima. |
 | NFR-09 | **Održivost:** projekat je u Git repozitoriju, a podešavanja (WiFi, IP, pragovi) u jednoj konfiguracionoj datoteci. |
  
 ### 3.6 Okruženje

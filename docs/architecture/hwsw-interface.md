@@ -1,7 +1,7 @@
 # Interfejs sistema (HW/SW)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.26 (nacrt)
+**Verzija:** 0.27 (nacrt)
 **Svrha:** Zajednički dogovor hardverskog i softverskog tima: napajanje, pinovi mikrokontrolera, konektori i komunikacioni protokol. Svaka promjena pinova ili protokola ide prvo kroz izmjenu ovog dokumenta, uz saglasnost oba tima.
  
 Vrijednosti označene sa **TBD** treba potvrditi (profesor, JoyCar dokumentacija, datasheet).
@@ -101,12 +101,12 @@ Povezivanje na PIC (konektor **J1**: 1 +3.3V, 2 GND, 3 IR_OUT, 4 IR_EN):
 
 **Pinovi na pločici** (mikroBUS raspored): OUT je na mjestu pina AN, a EN na mjestu pina RST. Na istoj strani su još 3.3V i GND, a na drugoj strani 5V i GND. Ostali pinovi su nespojeni (NC).
  
-**Izmjereno** (napajanje 3.3 V, ravna svijetla površina ispred senzora, napon na OUT mjeren multimetrom):
+**Izmjereno** (napajanje 3.3 V, ravna svijetla površina ispred senzora, napon na OUT mjeren multimetrom; 3 cm i 5 cm izmjereno ponovo 17.12.2026 preko ADC-a, test `test_target.c`):
  
 | Udaljenost | Napon na OUT |
 |---|---|
-| 3 cm | 2.0 V |
-| 5 cm | 1.8 V |
+| 3 cm | 1.75 V |
+| 5 cm | 2.25 V |
 | 10 cm | 1.63 V |
 | 20 cm | 0.95 V |
 | 30 cm | 0.70 V |
@@ -115,8 +115,8 @@ Povezivanje na PIC (konektor **J1**: 1 +3.3V, 2 GND, 3 IR_OUT, 4 IR_EN):
 | 100 cm | 0.24 V |
 | prazan prostor | ispod 0.2 V |
  
-- Senzor radi na 3.3 V. Najveći izmjereni napon je 2.0 V, pa izlaz ne prelazi 3.3 V.
-- Napon raste sve do 3 cm, pa bliska meta ne može izgledati kao daleka.
+- Senzor radi na 3.3 V. Najveći izmjereni napon je 2.25 V (na 5 cm), pa izlaz ne prelazi 3.3 V.
+- Napon je najveći na oko 5 cm, a bliže od toga opet opada. Meta bliža od 5 cm zato se očitava kao 5–10 cm (na 3 cm oko 9 cm), ali ne kao daleka; ispod 3 cm nije mjereno. To je ispod opsega iz datasheeta (od 10 cm), pa za praćenje mete ne smeta.
 - Na 1 m signal je blizu vrijednosti za prazan prostor. Pouzdano otkrivanje mete je do oko 80 cm, a praćenje do oko 50 cm.
 - Prag "meta postoji" i kalibraciona tabela određuju se sa stvarnom metom (**TBD**), jer tamna ili kosa površina daje manji napon.
 - **Pin EN:** nespojen stoji na oko 2.8 V i senzor tada radi. Kad se spusti na GND (preko 1 kΩ), izlaz OUT pada na 0 V. Senzor se dakle uključuje jedinicom na RB3, a isključuje nulom.
