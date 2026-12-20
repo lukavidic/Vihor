@@ -1,0 +1,3 @@
+# mvnw je shell skripta za Linux/macOS i mora imati LF kraj reda, a mvnw.cmd je za Windows.
+mvnw text eol=lf
+*.cmd text eol=crlf
