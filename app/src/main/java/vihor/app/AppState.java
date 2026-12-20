@@ -147,6 +147,11 @@ public final class AppState {
         return invalidCount;
     }
 
+    /** Port na kojem server čeka vozilo (0 dok se server ne pokrene). */
+    public int port() {
+        return port == 0 ? VehicleServer.DEFAULT_PORT : port;
+    }
+
     // ---------------------------------------------------------------- formatiranje za panel
 
     /** "29 %  ·  5.06 V", ili "-". */

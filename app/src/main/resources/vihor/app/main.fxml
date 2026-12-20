@@ -2,8 +2,11 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -82,7 +85,35 @@
     </top>
 
     <center>
-        <!-- Tabela logova i filter dolaze u sljedećem koraku. -->
-        <Label text="Tabela logova (u izradi)" />
+        <VBox spacing="8.0">
+            <padding>
+                <Insets top="12.0" right="16.0" bottom="16.0" left="16.0" />
+            </padding>
+
+            <!-- Filter po nivou i auto-skrol -->
+            <HBox fx:id="filterBar" alignment="CENTER_LEFT" spacing="18.0">
+                <Label styleClass="panel-label" text="Prikaži:" />
+                <CheckBox fx:id="showInfo" focusTraversable="false" onAction="#onFilterChanged" selected="true" text="INFO" />
+                <CheckBox fx:id="showWarn" focusTraversable="false" onAction="#onFilterChanged" selected="true" text="WARN" />
+                <CheckBox fx:id="showError" focusTraversable="false" onAction="#onFilterChanged" selected="true" text="ERROR" />
+                <CheckBox fx:id="showStat" focusTraversable="false" onAction="#onFilterChanged" text="STAT" />
+                <Region prefWidth="30.0" />
+                <CheckBox fx:id="autoScroll" focusTraversable="false" onAction="#onAutoScrollChanged" selected="true" text="Auto-skrol" />
+            </HBox>
+
+            <!-- Tabela logova -->
+            <TableView fx:id="logTable" focusTraversable="false" styleClass="log-table" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colVehicleTime" prefWidth="90.0" sortable="false" text="Vozilo" />
+                    <TableColumn fx:id="colReceived" prefWidth="90.0" sortable="false" text="Prijem" />
+                    <TableColumn fx:id="colLevel" prefWidth="80.0" sortable="false" text="Nivo" />
+                    <TableColumn fx:id="colModule" prefWidth="80.0" sortable="false" text="Modul" />
+                    <TableColumn fx:id="colBody" prefWidth="700.0" sortable="false" text="Poruka" />
+                </columns>
+                <placeholder>
+                    <Label fx:id="tablePlaceholder" styleClass="placeholder" />
+                </placeholder>
+            </TableView>
+        </VBox>
     </center>
 </BorderPane>
