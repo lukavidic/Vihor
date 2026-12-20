@@ -30,8 +30,11 @@ public record LogLine(Double vehicleTime, LocalTime received, Level level, Strin
         return APP_MODULE.equals(module);
     }
 
-    /** Vrijeme vozila za kolonu Vozilo, npr. "25.3s", ili "—" ako ga nema. */
+    /** Oznaka za podatak koji ne postoji (vrijeme vozila, prazno polje u panelu stanja). */
+    public static final String NONE = "-";
+
+    /** Vrijeme vozila za kolonu Vozilo, npr. "25.3s", ili "-" ako ga nema. */
     public String vehicleTimeText() {
-        return vehicleTime == null ? "—" : String.format(java.util.Locale.ROOT, "%.1fs", vehicleTime);
+        return vehicleTime == null ? NONE : String.format(java.util.Locale.ROOT, "%.1fs", vehicleTime);
     }
 }
