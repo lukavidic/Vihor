@@ -24,6 +24,7 @@ public class App extends Application {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("main.fxml"));
         Scene scene = new Scene(loader.load());
         controller = loader.getController();
+        controller.installShortcuts(scene);
 
         stage.setTitle("Vihor – upravljanje borbenim vozilom");
         stage.setMinWidth(900);

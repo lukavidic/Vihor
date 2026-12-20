@@ -16,7 +16,7 @@
 <?import javafx.scene.shape.Circle?>
 
 <!-- Glavni prozor aplikacije (docs/architecture/app-gui.md). Može se otvoriti i mijenjati u Scene Builderu. -->
-<BorderPane fx:id="root" prefWidth="1200.0" prefHeight="760.0" styleClass="main"
+<BorderPane fx:id="root" prefWidth="1200.0" prefHeight="760.0" styleClass="main" stylesheets="@app.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="vihor.app.MainController">
     <top>
@@ -55,9 +55,9 @@
                         <Insets top="10.0" right="16.0" bottom="10.0" left="16.0" />
                     </padding>
                     <columnConstraints>
-                        <ColumnConstraints minWidth="90.0" />
-                        <ColumnConstraints minWidth="200.0" />
-                        <ColumnConstraints minWidth="90.0" />
+                        <ColumnConstraints minWidth="90.0" prefWidth="90.0" />
+                        <ColumnConstraints minWidth="260.0" prefWidth="260.0" />
+                        <ColumnConstraints minWidth="90.0" prefWidth="90.0" />
                         <ColumnConstraints minWidth="120.0" />
                     </columnConstraints>
 
@@ -106,7 +106,7 @@
                 <columns>
                     <TableColumn fx:id="colVehicleTime" prefWidth="90.0" sortable="false" text="Vozilo" />
                     <TableColumn fx:id="colReceived" prefWidth="90.0" sortable="false" text="Prijem" />
-                    <TableColumn fx:id="colLevel" prefWidth="80.0" sortable="false" text="Nivo" />
+                    <TableColumn fx:id="colLevel" prefWidth="80.0" sortable="false" styleClass="level-col" text="Nivo" />
                     <TableColumn fx:id="colModule" prefWidth="80.0" sortable="false" text="Modul" />
                     <TableColumn fx:id="colBody" prefWidth="700.0" sortable="false" text="Poruka" />
                 </columns>

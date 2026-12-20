@@ -13,6 +13,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -21,6 +22,8 @@ import javafx.scene.control.ScrollBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.BorderPane;
@@ -195,6 +198,24 @@ public class MainController {
     public void startServer(InetSocketAddress address) {
         server = new VehicleServer(address, new ServerEvents(), Platform::runLater);
         server.start();
+    }
+
+    /**
+     * SPACE šalje STOP (app-gui.md). Hvata se na nivou cijele scene, prije kontrola, pa SPACE
+     * nikad ne aktivira dugme koje je slučajno u fokusu (npr. START).
+     */
+    public void installShortcuts(Scene scene) {
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.SPACE) {
+                e.consume();
+                onStop();
+            }
+        });
+        scene.addEventFilter(KeyEvent.KEY_RELEASED, e -> {
+            if (e.getCode() == KeyCode.SPACE) {
+                e.consume();
+            }
+        });
     }
 
     /** Gasi server pri zatvaranju prozora. */
