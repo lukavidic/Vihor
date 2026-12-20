@@ -1,8 +1,12 @@
 package vihor.app;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Function;
 
 import javafx.application.Platform;
@@ -14,6 +18,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -30,6 +35,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
 
 /**
  * Kontroler glavnog prozora (main.fxml). Prima događaje od {@link VehicleServer}-a,
@@ -240,6 +246,36 @@ public class MainController {
         // STOP ide odmah, bez potvrde (app-gui.md).
         if (state.canStop() && server != null) {
             server.sendCommand("STOP");
+        }
+    }
+
+    /** Briše tabelu i brojač neispravnih redova. Konekcija i panel stanja ostaju. */
+    @FXML
+    private void onClear() {
+        lines.clear();
+        state.clearLog();
+        refresh();
+    }
+
+    /** Čuva sve primljene redove u tekstualni fajl, bez obzira na filter. */
+    @FXML
+    private void onSave() {
+        LocalDateTime now = LocalDateTime.now();
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Sačuvaj log");
+        chooser.setInitialFileName(LogFile.suggestedName(now));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Tekstualni fajl (*.txt)", "*.txt"));
+        File file = chooser.showSaveDialog(root.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            LogFile.write(file.toPath(), List.copyOf(lines), now);
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Log nije sačuvan: " + e.getMessage());
+            alert.setHeaderText(null);
+            alert.initOwner(root.getScene().getWindow());
+            alert.showAndWait();
         }
     }
 

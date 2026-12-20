@@ -28,6 +28,21 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 | [Spisak komponenti](docs/components.md) | Sve komponente sa slikama i osnovnim podacima |
 | [Električna šema (PDF)](docs/Vihor.pdf) | Svi listovi šeme: naslovni list, blok šema i moduli |
 
+## Aplikacija
+
+PC aplikacija je u folderu `app/` (Java + JavaFX, Maven).
+
+- **Potrebno:** JDK **21** ili noviji. Maven ne treba instalirati: wrapper (`mvnw`) ga sam preuzme pri prvom pokretanju.
+- **Pokretanje** iz foldera `app/`:
+
+  ```
+  ./mvnw javafx:run        (Linux, macOS)
+  mvnw.cmd javafx:run      (Windows)
+  ```
+
+- Aplikacija čeka vozilo na portu **8084**. Firewall na računaru mora propustiti taj port: Windows pri prvom pokretanju pita da li Java smije koristiti mrežu, i treba dozvoliti bar za privatne mreže.
+- Na Javi 24 i novijoj JavaFX 21 ispisuje upozorenje `sun.misc.Unsafe ... will be removed in a future release`. Upozorenje je bezopasno.
+- Komande i format poruka su u [app-interface.md](docs/architecture/app-interface.md), a izgled i ponašanje ekrana u `docs/architecture/app-gui.md`.
 
 ## Organizacija rada
 
@@ -59,11 +74,13 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 ├── hardware/
 │   ├── Vihor/                  KiCad projekat (šema i ploča)
 │   └── libs/                   simboli, footprinti i 3D modeli (PIC, ESP-01, ivični konektor)
-└── firmware/
-    └── tests/                  testni programi za EasyPIC i TCP server za test na računaru
+├── firmware/
+│   └── tests/                  testni programi za EasyPIC i TCP server za test na računaru
+└── app/                        PC aplikacija (Java 21, JavaFX, Maven wrapper)
+    └── src/main/
+        ├── java/vihor/app/     server za vozilo, parser poruka, stanja i kontroler prozora
+        └── resources/vihor/app/  main.fxml (prozor, Scene Builder) i app.css (izgled)
 ```
-
-Aplikacija dobija svoj folder (npr. `app/`) kad se doda u repozitorij.
 
 ## Stanje projekta
 

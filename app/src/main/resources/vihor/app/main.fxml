@@ -99,6 +99,9 @@
                 <CheckBox fx:id="showStat" focusTraversable="false" onAction="#onFilterChanged" text="STAT" />
                 <Region prefWidth="30.0" />
                 <CheckBox fx:id="autoScroll" focusTraversable="false" onAction="#onAutoScrollChanged" selected="true" text="Auto-skrol" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="clearButton" focusTraversable="false" onAction="#onClear" text="Obriši" />
+                <Button fx:id="saveButton" focusTraversable="false" onAction="#onSave" text="Sačuvaj log" />
             </HBox>
 
             <!-- Tabela logova -->
