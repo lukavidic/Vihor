@@ -1,11 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 
-<!-- Glavni prozor aplikacije. Može se otvoriti i mijenjati u Scene Builderu. -->
-<BorderPane prefWidth="1200.0" prefHeight="760.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<!-- Glavni prozor aplikacije (docs/architecture/app-gui.md). Može se otvoriti i mijenjati u Scene Builderu. -->
+<BorderPane fx:id="root" prefWidth="1200.0" prefHeight="760.0" styleClass="main"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="vihor.app.MainController">
+    <top>
+        <VBox spacing="12.0">
+            <padding>
+                <Insets top="12.0" right="16.0" bottom="0.0" left="16.0" />
+            </padding>
+
+            <!-- Traka statusa: lampica, stanje konekcije, detalji, broj neispravnih redova -->
+            <HBox fx:id="statusBar" alignment="CENTER_LEFT" spacing="12.0" styleClass="status-bar">
+                <padding>
+                    <Insets top="8.0" right="14.0" bottom="8.0" left="14.0" />
+                </padding>
+                <Circle fx:id="lamp" radius="8.0" styleClass="lamp" />
+                <Label fx:id="stateLabel" minWidth="230.0" styleClass="state-title" />
+                <Label fx:id="detailsLabel" styleClass="state-details" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="invalidLabel" styleClass="state-details" />
+            </HBox>
+
+            <HBox spacing="20.0">
+                <!-- START i STOP -->
+                <VBox spacing="8.0">
+                    <HBox alignment="CENTER_LEFT" spacing="16.0">
+                        <Button fx:id="startButton" focusTraversable="false" onAction="#onStart"
+                                prefHeight="60.0" prefWidth="170.0" styleClass="start-button" text="START" />
+                        <Button fx:id="stopButton" focusTraversable="false" onAction="#onStop"
+                                prefHeight="76.0" prefWidth="240.0" styleClass="stop-button" text="STOP" />
+                    </HBox>
+                    <Label fx:id="hintLabel" styleClass="hint" />
+                </VBox>
+
+                <!-- Panel stanja (iz poruke STAT) -->
+                <GridPane fx:id="statePanel" hgap="14.0" vgap="10.0" styleClass="state-panel" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets top="10.0" right="16.0" bottom="10.0" left="16.0" />
+                    </padding>
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="90.0" />
+                        <ColumnConstraints minWidth="200.0" />
+                        <ColumnConstraints minWidth="90.0" />
+                        <ColumnConstraints minWidth="120.0" />
+                    </columnConstraints>
+
+                    <Label styleClass="panel-label" text="Mod" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label fx:id="modeLabel" alignment="CENTER" minWidth="110.0" styleClass="mode"
+                           GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Label fx:id="panelCaption" styleClass="panel-caption" text="zadnje poznato stanje"
+                           GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="0" />
+
+                    <Label styleClass="panel-label" text="Vozilo (NAV)" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="navLabel" styleClass="panel-value" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <Label styleClass="panel-label" text="Meta (TUR)" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                    <Label fx:id="turLabel" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+
+                    <Label styleClass="panel-label" text="Baterija" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                    <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                        <ProgressBar fx:id="batteryBar" prefWidth="130.0" progress="0.0" styleClass="battery" />
+                        <Label fx:id="batteryLabel" styleClass="panel-value" />
+                    </HBox>
+                    <Label styleClass="panel-label" text="Top (VCAP)" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                    <Label fx:id="vcapLabel" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                </GridPane>
+            </HBox>
+        </VBox>
+    </top>
+
     <center>
-        <Label text="Vihor – aplikacija (u izradi)" />
+        <!-- Tabela logova i filter dolaze u sljedećem koraku. -->
+        <Label text="Tabela logova (u izradi)" />
     </center>
 </BorderPane>
