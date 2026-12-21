@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>vihor</groupId>
+    <artifactId>vihor-app</artifactId>
+    <version>0.1.0</version>
+    <name>Vihor aplikacija</name>
+    <description>PC aplikacija za upravljanje vozilom Vihor: START, STOP, stanje vozila i logovi</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Java verzija: kod se kompajlira za Java 21 (LTS), a pokreće se na JDK 21 ili novijem. -->
+        <maven.compiler.release>21</maven.compiler.release>
+        <javafx.version>21.0.13</javafx.version>
+        <main.class>vihor.app.App</main.class>
+    </properties>
+
+    <dependencies>
+        <!-- JavaFX: Maven sam bira biblioteke za Windows, Linux ili macOS. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+            <!-- Pokretanje: ./mvnw javafx:run -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                    <options>
+                        <!-- JavaFX učitava svoje nativne biblioteke; bez ovoga novije Jave (24+) ispisuju upozorenje. -->
+                        <option>--enable-native-access=javafx.graphics</option>
+                    </options>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
