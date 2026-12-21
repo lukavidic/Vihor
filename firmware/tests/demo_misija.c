@@ -7,7 +7,8 @@
  *     a mogu se kucati i u terminalu (PuTTY), pa demo radi i bez WiFi-ja;
  *   - svaka poruka ide i u terminal i u aplikaciju (kad je veza uspostavljena);
  *   - top (HU-064A) NIJE spojen: kula nadje metu, nacilja i "opali" samo kao stanje
- *     TUR: STATE=FIRE i kratak trzaj servoa. Biblioteka coilgun se ovdje ne koristi.
+ *     TUR: STATE=FIRE i kratak trzaj servoa. Biblioteka coilgun samo MJERI napon
+ *     kondenzatora (VCAP) na RB14 (USE_VCAP 1); punjenje i ispaljivanje se ne pokrecu.
  *
  * Prije prevodjenja: firmware/lib/wifi_secrets.example.h kopirati u wifi_secrets.h
  * i upisati mrezu (2.4 GHz), lozinku i IP racunara na kojem radi aplikacija.
@@ -24,6 +25,9 @@
  *   - SW12 prekidaci 1 i 2 ON (USB UART A), terminal 9600 8N1
  *   - na racunaru: aplikacija (app/, ./mvnw javafx:run) ili firmware/tests/server_8084.py,
  *     a firewall mora propustiti port 8084
+ *   - VCAP (USE_VCAP 1): napon na RB14 umjesto kita, npr. protobord 3.3 V -[10k]- RB14 -[10k]- GND
+ *     = 1.65 V = 51.6 V "na kondenzatoru" (spreman). Tri 10k (dva gore, jedan dolje) = 1.1 V
+ *     = 34.4 V (nije spreman). Na RB14 nikad vise od 3.3 V.
  *   - vozilo na postolju, tockovi u zraku (vezano je zicama za EasyPIC)
  *
  * Komande: START i STOP iz aplikacije (SPACE u aplikaciji je STOP), ili u terminalu
@@ -32,6 +36,7 @@
  *   STOP   - zaustavlja sve (isto radi i SPACE, odmah, bez Enter)
  *   STAT   - odmah ispise stanje
  *   WIFI   - stanje WiFi veze i brojaci
+ *   OBS    - dijagnostika HC-SR04 (udaljenost, brojaci, ivice na ECHO)
  *
  * Scenario:
  *   1. START: vozilo vozi naprijed (NAV_CRUISE), kula skenira lijevo-desno (SEARCH).
@@ -58,6 +63,7 @@
 #include "obstacle.h"
 #include "turret.h"
 #include "target.h"
+#include "coilgun.h"
 #include "wifi.h"
 #include "wifi_secrets.h"         /* nije u repou: vidi wifi_secrets.example.h */
 #include <stddef.h>
@@ -68,6 +74,11 @@
 
 /* ---------------------------------------------------------------- podesavanja */
 
+#define USE_VCAP            0     /* 1 = mjeri VCAP na RB14 (coilgun); FIRE tek kad je "napunjen"
+                                     (>= 37 V). 0 = VCAP=0.0, FIRE bez cekanja */
+#define USE_OBSTACLE        1     /* 0 = HC-SR04 nije spojen: put se smatra slobodnim, nema
+                                     usporavanja ni izbjegavanja (samo za probu bez senzora) */
+
 #define CRUISE_SPEED       60     /* % brzine u NAV_CRUISE */
 #define SLOW_SPEED         35     /* % u NAV_SLOW */
 #define AVOID_SPEED        50     /* % pri voznji nazad i okretu */
@@ -75,6 +86,9 @@
 #define SLOW_MM           500U    /* prepreka bliza od 50 cm: NAV_SLOW */
 #define AVOID_MM          250U    /* bliza od 25 cm: NAV_AVOID */
 #define CLEAR_MM          600U    /* nazad u NAV_CRUISE tek kad je dalje od 60 cm (histereza) */
+#define CLEAR_MS          500U    /* ... i to bez prekida ovoliko (pojedinacno izgubljeno mjerenje
+                                     izgleda kao "nista u dometu", pa bi NAV skakao CRUISE/SLOW) */
+#define OBS_WARN_MS      5000U    /* WARN OBS: NO_ECHO najvise jednom u 5 s */
 
 #define AVOID_STOP_MS     300U    /* manevar izbjegavanja: stani, */
 #define AVOID_BACK_MS     600U    /* nazad, */
@@ -86,7 +100,8 @@
 #define TRACK_CONFIRM_MS  500U    /* meta mora ostati ovoliko da bi se presao u AIM */
 #define AIM_MS           1000U    /* nisanjenje do FIRE (kod pravog topa: dok se ne napuni) */
 #define LOST_MS           300U    /* meta je izgubljena ako se ne vidi ovoliko */
-#define FIRE_KICK_DEG       8     /* trzaj servoa pri "ispaljivanju" (samo demonstracija) */
+#define FIRE_KICK_DEG       0     /* trzaj servoa pri "ispaljivanju" (samo demonstracija). 0 = bez trzaja:
+                                     trzaj servoa napajanog sa EasyPIC-a izazove pad napona (BOR) */
 #define FIRE_STEP_MS      150U
 #define COOLDOWN_MS      5000U    /* demonstracija; pravi top: 40 s izmedju ispaljivanja (FR-08) */
 
@@ -108,6 +123,9 @@ static run_mode_t mode = MODE_IDLE;
 static nav_t    nav  = NAV_IDLE;
 static tur_t    tur  = TUR_IDLE;
 static uint32_t t_nav, t_tur;        /* kad se uslo u trenutno stanje */
+
+static const char *reset_cause;      /* uzrok zadnjeg reseta (RCON), vidi read_reset_cause() */
+static bool reset_is_problem(void);
 
 /* ---------------------------------------------------------------- log poruke
  *
@@ -158,6 +176,24 @@ static void cur_put_volts(uint16_t mv)
     cur_putc('.');
     if (d < 10U) cur_putc('0');
     cur_putu(d);
+}
+
+/* 0.1 V -> "40.0" */
+static void cur_put_dv(uint16_t dv)
+{
+    cur_putu(dv / 10U);
+    cur_putc('.');
+    cur_putu(dv % 10U);
+}
+
+/* Napon kondenzatora topa u 0.1 V (0 ako se ne mjeri). */
+static uint16_t vcap_dv(void)
+{
+#if USE_VCAP
+    return coilgun_get_voltage();
+#else
+    return 0;
+#endif
 }
 
 /* Pocetak reda: "[12.4s] INFO NAV: " */
@@ -240,7 +276,7 @@ static void log_stat_to(bool putty, bool app)
     cur_puts(" TUR=");       cur_puts(TUR_NAME[tur]);
     cur_puts(" BAT=");       cur_putu(battery_get_percentage());
     cur_puts(" VBAT=");      cur_put_volts(battery_get_voltage());
-    cur_puts(" VCAP=0.0");   /* top nije spojen */
+    cur_puts(" VCAP=");      cur_put_dv(vcap_dv());
     cur[cur_len++] = '\r';
     cur[cur_len++] = '\n';
     cur[cur_len] = '\0';
@@ -412,6 +448,13 @@ static void on_wifi_connected(void)
     cur_putu(n);
     log_end();
 
+    if (n == 1U && reset_is_problem()) {          /* app-interface.md: poslije HELLO */
+        log_begin("WARN", "SYS");
+        cur_puts("RESET CAUSE=");
+        cur_puts(reset_cause);
+        log_end();
+    }
+
     if (link_failsafe) {
         log_begin("ERROR", "SYS");
         cur_puts("FAILSAFE REASON=LINK");
@@ -472,6 +515,29 @@ static void wifi_task(void)
     }
 }
 
+/* Dijagnostika HC-SR04: "prekidi ECHO" = 0 znaci da nijedna ivica ne stize do pina ECHO
+   (zica, napajanje senzora, otpornik ili pull otpornik na pinu). */
+static void obs_report(void)
+{
+    uint16_t meas, trig, skip, isr;
+    obstacle_get_stats(&meas, &trig, &skip, &isr);
+    putty_begin();
+    cur_puts("HC-SR04: ");
+    cur_puts(obstacle_is_ok() ? "radi" : "NE RADI");
+    cur_puts(", udaljenost ");
+    if (obstacle_get_distance_mm() == OBSTACLE_NO_ECHO) cur_puts("-");
+    else { cur_putu(obstacle_get_distance_mm()); cur_puts(" mm"); }
+    cur_puts(", ECHO sada ");  cur_putc(obstacle_echo_level() ? '1' : '0');
+    putty_end();
+    putty_begin();
+    cur_puts("mjerenja OK ");   cur_putu(meas);
+    cur_puts(" od ");           cur_putu(trig);
+    cur_puts(", greske ");      cur_putu(obstacle_get_error_count());
+    cur_puts(", preskoceno ");  cur_putu(skip);
+    cur_puts(", prekidi ECHO "); cur_putu(isr);
+    putty_end();
+}
+
 /* ---------------------------------------------------------------- komande iz terminala */
 
 static char    cmd[12];
@@ -500,6 +566,7 @@ static void commands(void)
             else if (same(cmd, "STOP"))  cmd_stop();
             else if (same(cmd, "STAT"))  log_stat();
             else if (same(cmd, "WIFI"))  wifi_report();
+            else if (same(cmd, "OBS"))   obs_report();
             else { log_begin("WARN", "SYS"); cur_puts("CMD=UNKNOWN"); log_end(); }
         } else if ((c == 8 || c == 127) && cmd_len) {   /* Backspace */
             cmd_len--;
@@ -548,17 +615,30 @@ static void battery_task(void)
 
 /* ---------------------------------------------------------------- navigacija (software.md, 4.1) */
 
-static bool obs_warned;
+static bool     obs_warned;
+static uint32_t t_obs_warn;
+static bool     clear_timing;
+static uint32_t t_clear;
 
 static void nav_task(void)
 {
     if (mode != MODE_RUN) return;
 
+#if !USE_OBSTACLE
+    if (nav != NAV_CRUISE && nav != NAV_SLOW) return;
+    if (nav == NAV_CRUISE && bat_warn)  nav_set(NAV_SLOW, "BAT", OBSTACLE_NO_ECHO);
+    if (nav == NAV_SLOW && !bat_warn)   nav_set(NAV_CRUISE, NULL, OBSTACLE_NO_ECHO);
+    return;
+#endif
     uint16_t d = obstacle_get_distance_mm();     /* OBSTACLE_NO_ECHO = nista u dometu */
 
     if (!obstacle_is_ok()) {
-        if (!obs_warned) { log_begin("WARN", "OBS"); cur_puts("NO_ECHO"); log_end(); }
+        if (!obs_warned && (t_obs_warn == 0U || tick_elapsed(t_obs_warn, OBS_WARN_MS))) {
+            log_begin("WARN", "OBS"); cur_puts("NO_ECHO"); log_end();
+            t_obs_warn = tick_ms();
+        }
         obs_warned = true;
+        clear_timing = false;
         return;                                  /* bez mjerenja nema prelaza (motori stoje) */
     }
     obs_warned = false;
@@ -570,8 +650,15 @@ static void nav_task(void)
         else if (bat_warn)       nav_set(NAV_SLOW, "BAT", OBSTACLE_NO_ECHO);
         break;
     case NAV_SLOW:
-        if (d < AVOID_MM)                     nav_set(NAV_AVOID, NULL, d);
-        else if (d >= CLEAR_MM && !bat_warn)  nav_set(NAV_CRUISE, NULL, OBSTACLE_NO_ECHO);
+        if (d < AVOID_MM) {
+            clear_timing = false;
+            nav_set(NAV_AVOID, NULL, d);
+        } else if (d >= CLEAR_MM && !bat_warn) {
+            if (!clear_timing) { clear_timing = true; t_clear = tick_ms(); }
+            else if (tick_elapsed(t_clear, CLEAR_MS)) { clear_timing = false; nav_set(NAV_CRUISE, NULL, OBSTACLE_NO_ECHO); }
+        } else {
+            clear_timing = false;
+        }
         break;
     case NAV_AVOID:
         /* stani -> nazad -> okret; ako je put i dalje zatvoren, jos jedan okret */
@@ -587,6 +674,7 @@ static void nav_task(void)
 
 /* ---------------------------------------------------------------- kula i meta (software.md, 4.2) */
 
+static bool     vcap_ready;               /* VCAP >= COILGUN_READY_MIN_DV (vidi vcap_task) */
 static int8_t   scan_dir = 1;
 static bool     dwelling;
 static uint32_t t_dwell, t_seen;
@@ -628,10 +716,15 @@ static void tur_task(void)
         break;
 
     case TUR_AIM:
-        if (target_kept() && tick_elapsed(t_tur, AIM_MS)) {
+        /* FR-08: puca se tek kad je meta poravnata i kondenzator napunjen */
+        if (target_kept() && tick_elapsed(t_tur, AIM_MS) && (!USE_VCAP || vcap_ready)) {
             fire_angle = turret_get_angle();
             fire_step = 0;
             tur_set(TUR_FIRE);
+            log_begin("INFO", "GUN");
+            cur_puts("FIRE VCAP=");
+            cur_put_dv(vcap_dv());
+            log_end();                           /* samo poruka: top nije spojen */
         }
         break;
 
@@ -658,6 +751,45 @@ static void tur_task(void)
     }
 }
 
+/* ---------------------------------------------------------------- VCAP (samo mjerenje)
+ *
+ * coilgun_update() svakih 100 ms izmjeri RB14 i preracuna u napon C1. Punjenje se ne
+ * pokrece (top nije spojen), pa biblioteka ostaje u COILGUN_OFF; gleda se samo napon.
+ */
+static coilgun_error_t vcap_err;
+
+static void vcap_task(void)
+{
+#if USE_VCAP
+    coilgun_update();
+
+    bool r = coilgun_get_voltage() >= COILGUN_READY_MIN_DV;
+    if (r != vcap_ready) {
+        vcap_ready = r;
+        if (r) {
+            log_begin("INFO", "GUN");
+            cur_puts("READY VCAP=");
+            cur_put_dv(coilgun_get_voltage());
+            log_end();
+        }
+    }
+
+    coilgun_error_t e = coilgun_get_error();
+    if (e != vcap_err) {
+        vcap_err = e;
+        if (e != COILGUN_ERR_NONE) {
+            static const char *const names[] = { "NONE", "NO_RISE", "TIMEOUT", "OVERVOLTAGE", "MISFIRE", "ADC" };
+            log_begin("ERROR", "GUN");
+            cur_puts("FAULT REASON=");
+            cur_puts(((unsigned)e < sizeof(names) / sizeof(names[0])) ? names[e] : "?");
+            log_end();
+        }
+    }
+    /* demonstracija: kad se napon vrati u granice, greska se brise sama */
+    if (e == COILGUN_ERR_OVERVOLTAGE && coilgun_get_voltage() <= COILGUN_MAX_DV) coilgun_clear_error();
+#endif
+}
+
 /* ---------------------------------------------------------------- arbitar motora
  *
  * 1. NAV_AVOID ima prednost nad svim (FR-04).
@@ -676,7 +808,7 @@ static void motor_task(void)
             else                                         { l = AVOID_SPEED;  r = -AVOID_SPEED; }
         } else if (tur == TUR_TRACK || tur == TUR_AIM || tur == TUR_FIRE) {
             l = 0; r = 0;
-        } else if (!obstacle_is_ok()) {
+        } else if (USE_OBSTACLE && !obstacle_is_ok()) {
             l = 0; r = 0;                                /* bez senzora prepreka se ne vozi */
         } else if (nav == NAV_SLOW) {
             l = SLOW_SPEED;  r = SLOW_SPEED;
@@ -687,10 +819,34 @@ static void motor_task(void)
     motors_set(l, r);
 }
 
+/* ---------------------------------------------------------------- uzrok reseta
+ *
+ * RCON kaze zasto je PIC krenuo ispocetka. BOR = napon napajanja je pao (npr. servo ili ESP
+ * povuku previse struje), WDT = watchdog, TRAP = greska u programu, EXTR = taster reset.
+ */
+static void read_reset_cause(void)
+{
+    if (RCONbits.POR)          reset_cause = "POR";     /* ukljucenje (BOR je tada isto 1) */
+    else if (RCONbits.BOR)     reset_cause = "BOR";
+    else if (RCONbits.WDTO)    reset_cause = "WDT";
+    else if (RCONbits.TRAPR)   reset_cause = "TRAP";
+    else if (RCONbits.IOPUWR)  reset_cause = "IOPUWR";
+    else if (RCONbits.SWR)     reset_cause = "SW";
+    else if (RCONbits.EXTR)    reset_cause = "EXTR";
+    else                       reset_cause = "?";
+    RCON = 0;
+}
+
+static bool reset_is_problem(void)
+{
+    return !(reset_cause[0] == 'P' || reset_cause[0] == 'E');   /* POR i EXTR su normalni */
+}
+
 /* ---------------------------------------------------------------- main */
 
 int main(void)
 {
+    read_reset_cause();
     board_init();
     tick_init();
     uart_init(UART_DEBUG, DEBUG_BAUD);
@@ -699,13 +855,21 @@ int main(void)
     obstacle_init();
     turret_init();
     target_init();
+#if USE_VCAP
+    coilgun_init();
+#endif
     wifi_init();
     wifi_set_server(WIFI_SERVER_IP, WIFI_SERVER_PORT);
     wifi_connect(WIFI_SSID, WIFI_PASS);
 
     uart_puts(DBG, "\r\n=== Vihor: demonstracija biblioteka (mini misija) ===\r\n");
+    uart_puts(DBG, "reset: ");
+    uart_puts(DBG, reset_cause);
+    uart_puts(DBG, reset_is_problem() ? "  <-- NEOCEKIVAN RESET\r\n" : "\r\n");
     uart_puts(DBG, "START/STOP iz aplikacije, ili u terminalu: START, STOP (ili SPACE), STAT, WIFI\r\n");
-    uart_puts(DBG, "Top nije spojen: FIRE je samo stanje i trzaj kule.\r\n\r\n");
+    uart_puts(DBG, "Top nije spojen: FIRE je samo stanje i trzaj kule.\r\n");
+    if (!USE_OBSTACLE) uart_puts(DBG, "HC-SR04 iskljucen (USE_OBSTACLE 0): nema izbjegavanja prepreka.\r\n");
+    uart_puts(DBG, "\r\n");
     /* HELLO se salje tek kad se veza sa aplikacijom uspostavi (on_wifi_connected) */
 
     if (motors_init() != 0) {
@@ -724,6 +888,7 @@ int main(void)
         commands();
 
         battery_task();
+        vcap_task();
         obstacle_update();
         target_update();
 
