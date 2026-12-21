@@ -1,7 +1,7 @@
 # Aplikacija: interfejs i format poruka
 
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.2
+**Verzija:** 0.3
 **Svrha:** Dogovor između firmvera vozila (biblioteka za ESP-01, #65) i PC aplikacije (#75): veza, komande, format log poruka i ponašanje pri prekidu veze. Isti format koriste i simulator vozila (#76) i testovi (#77). Svaka promjena formata ide prvo kroz izmjenu ovog dokumenta.
 
 ---
@@ -49,6 +49,8 @@ To je oko 100–200 B/s, ispod 20 % kanala.
 - Komande se porede tačno, velikim slovima.
 - Na nepoznatu komandu vozilo odgovara sa `WARN SYS: CMD=UNKNOWN` i ništa ne mijenja.
 - START se odbija (`RES=REJECTED REASON=BAT`) dok je baterija u kritičnom stanju (FR-13). Razlog je isti kao kod `FAILSAFE REASON=BAT`.
+- Vozilo prelazi u RUN **prije** nego pošalje `CMD=START RES=OK`, pa je prvi `STAT` poslije odgovora već `MODE=RUN`. Firmver zato prvo mijenja mod, pa tek onda stavlja `RES=OK` u red za slanje (`STAT` napravljen prije toga ionako ide prije odgovora, 7).
+- Aplikacija drži START onemogućen od klika do prvog `STAT`-a poslije `RES=OK`. Na `RES=REJECTED` ili `RES=IGNORED` ga odmah ponovo omogući.
 
 **Dugme SW1 na ploči** radi isto što i komande, a odgovor ima i `SRC=BTN`. Za komande iz aplikacije je `SRC=APP`, ili se `SRC` izostavlja.
 - STOP sa dugmeta radi uvijek.
