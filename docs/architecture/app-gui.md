@@ -56,8 +56,8 @@ Izvorni fajl skica: [app-gui.drawio](../resources/app-gui.drawio).
 | Stanje | START | STOP |
 |---|---|---|
 | Konekcija nije uspostavljena | — | — |
-| Konekcija uspostavljena | da | da |
-| Konekcija uspostavljena | — | da |
+| Konekcija uspostavljena – čeka START | da | da |
+| Konekcija uspostavljena – vozi | — | da |
 | Konekcija prekinuta | — | — |
 
 Filter, Obriši i Sačuvaj log rade u svim stanjima.
