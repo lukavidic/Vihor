@@ -3,6 +3,7 @@
 
 Salje HELLO i STAT kao pravo vozilo (docs/architecture/app-interface.md), odgovara na START i STOP,
 a komandama se izazivaju upozorenja, greske i prekid veze. Pocetak simulatora vozila (#76).
+Kad aplikacija zatvori vezu, vozilo staje i ponovo se spaja svakih 5 s (HELLO CONN=2, 3...).
 
 Pokretanje iz foldera app, dok aplikacija radi:
     python3 tools/lazno_vozilo.py                  (Linux, macOS)
@@ -12,8 +13,9 @@ Pokretanje iz foldera app, dok aplikacija radi:
 Komande (slovo pa Enter):
     w = upozorenje baterije (WARN)     e = greska topa (ERROR)      n = neispravan red
     b = baterija -10 %                 f = kriticna baterija -> FAILSAFE
-    p = pauza (vozilo cuti, aplikacija za 3 s javlja prekid) / ponovo p = nastavi
-    s = spori start: poslije RES=OK vozilo 3 s ne salje STAT, pa tek onda MODE=RUN / ponovo s = iskljuci
+    p = pauza: vozilo cuti, aplikacija za 3 s prekida vezu, a vozilo se za 5 s ponovo spoji
+        (ponovo p prije prekida = nastavi bez prekida)
+    s = spori start: prvi STAT poslije RES=OK kasni 2 s / ponovo s = iskljuci
     q = izlaz (vozilo zatvara konekciju)
 """
 import random
@@ -25,154 +27,208 @@ import time
 HOST = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8084
 
+RETRY_S = 5        # vozilo ponovo pokusava spajanje svakih 5 s (app-interface.md, 5)
+SLOW_START_S = 2   # spori start; mora biti manje od 3 s, inace aplikacija prekida vezu
+EVENT_S = 5        # dok vozi, TUR naizmjenicno SEARCH / TRACK
+
 start = time.monotonic()
-lock = threading.Lock()
-st = {"mode": "IDLE", "nav": "NAV_IDLE", "tur": "IDLE", "bat": 100, "vcap": 0.0, "paused": False, "running": True,
-      "slow": False, "run_at": None}
+lock = threading.RLock()  # cuva stanje i slanje, da se poruke iz razlicitih niti ne ispreplicu
+st = {"mode": "IDLE", "nav": "NAV_IDLE", "tur": "IDLE", "bat": 100, "vcap": 0.0,
+      "paused": False, "slow": False, "running": True,
+      "sock": None, "conn": 0, "lost_at": None, "link_failsafe": False,
+      "next_stat": 0.0, "next_event": 0.0}
 
 
-def send_raw(sock, text):
+def vbat(bat):
+    return 3.9 + 2.5 * bat / 100
+
+
+def send_raw(text):
     with lock:
-        sock.sendall((text + "\n").encode("ascii"))
-    print("  -> " + text)
+        if st["sock"] is None or st["paused"]:
+            return
+        try:
+            st["sock"].sendall((text + "\n").encode("ascii"))
+        except OSError:
+            return  # prekid primijeti reader, pa se vozilo ponovo spaja
+        print("  -> " + text)
 
 
-def send_log(sock, level, module, body):
-    send_raw(sock, "[%.1fs] %s %s: %s" % (time.monotonic() - start, level, module, body))
+def send_log(level, module, body):
+    send_raw("[%.1fs] %s %s: %s" % (time.monotonic() - start, level, module, body))
 
 
-def send_stat(sock):
-    vbat = 3.9 + 2.5 * st["bat"] / 100
-    send_log(sock, "INFO", "SYS", "STAT MODE=%s NAV=%s TUR=%s BAT=%d VBAT=%.2f VCAP=%.1f"
-             % (st["mode"], st["nav"], st["tur"], st["bat"], vbat, st["vcap"]))
+def send_stat():
+    send_log("INFO", "SYS", "STAT MODE=%s NAV=%s TUR=%s BAT=%d VBAT=%.2f VCAP=%.1f"
+             % (st["mode"], st["nav"], st["tur"], st["bat"], vbat(st["bat"]), st["vcap"]))
+    st["next_stat"] = time.monotonic() + 1  # sljedeci tek za 1 s, da ne stignu dva zaredom
 
 
-def set_mode(sock, mode):
-    st["mode"] = mode
-    if mode == "RUN":
-        st["nav"], st["tur"] = "NAV_CRUISE", "SEARCH"
-        send_log(sock, "INFO", "NAV", "STATE=NAV_CRUISE")
-        send_log(sock, "INFO", "TUR", "STATE=SEARCH")
-    else:
-        st["nav"], st["tur"], st["vcap"] = "NAV_IDLE", "IDLE", 0.0
+def stop_all(mode):
+    st.update(mode=mode, nav="NAV_IDLE", tur="IDLE", vcap=0.0)
 
 
-def handle_command(sock, cmd):
+def handle_command(cmd):
     print("<- " + cmd)
     if cmd == "PING":
         return
-    if cmd == "START":
-        if st["bat"] <= 5:
-            send_log(sock, "INFO", "SYS", "CMD=START RES=REJECTED REASON=BAT")
-        elif st["mode"] == "RUN":
-            send_log(sock, "INFO", "SYS", "CMD=START RES=IGNORED")
-        else:
-            send_log(sock, "INFO", "SYS", "CMD=START RES=OK")
-            if st["slow"]:
-                st["run_at"] = time.monotonic() + 3
+    with lock:
+        if cmd == "START":
+            if st["bat"] <= 5:
+                send_log("INFO", "SYS", "CMD=START RES=REJECTED REASON=BAT")
+            elif st["mode"] == "RUN":
+                send_log("INFO", "SYS", "CMD=START RES=IGNORED")
             else:
-                set_mode(sock, "RUN")
-                send_stat(sock)
-    elif cmd == "STOP":
-        send_log(sock, "INFO", "SYS", "CMD=STOP RES=OK")
-        set_mode(sock, "IDLE")
-        send_stat(sock)
-    else:
-        send_log(sock, "WARN", "SYS", "CMD=UNKNOWN")
+                # Vozilo prelazi u RUN prije nego posalje RES=OK, pa je prvi sljedeci STAT vec MODE=RUN.
+                now = time.monotonic()
+                st.update(mode="RUN", nav="NAV_CRUISE", tur="SEARCH", next_event=now + EVENT_S)
+                send_log("INFO", "SYS", "CMD=START RES=OK")
+                send_log("INFO", "NAV", "STATE=NAV_CRUISE")
+                send_log("INFO", "TUR", "STATE=SEARCH")
+                if st["slow"]:
+                    st["next_stat"] = now + SLOW_START_S
+                else:
+                    send_stat()
+        elif cmd == "STOP":
+            stop_all("IDLE")
+            send_log("INFO", "SYS", "CMD=STOP RES=OK")
+            send_stat()
+        else:
+            send_log("WARN", "SYS", "CMD=UNKNOWN")
 
 
 def reader(sock):
     buf = b""
     try:
-        while st["running"]:
+        while True:
             data = sock.recv(256)
             if not data:
                 break
             buf += data
             while b"\n" in buf:
                 line, buf = buf.split(b"\n", 1)
-                handle_command(sock, line.decode("ascii", "replace").rstrip("\r"))
+                handle_command(line.decode("ascii", "replace").rstrip("\r"))
     except OSError:
         pass
-    if st["running"]:
-        print("Aplikacija je zatvorila konekciju.")
-        st["running"] = False
+    with lock:
+        if st["sock"] is sock:
+            st["sock"] = None  # glavna petlja vidi da veze nema
+    sock.close()
 
 
-def keyboard(sock):
+def connect():
+    """Otvara vezu i salje HELLO (pa poruke o prekidu i STAT). Vraca False ako aplikacija ne slusa."""
+    try:
+        sock = socket.create_connection((HOST, PORT), timeout=5)
+    except OSError:
+        return False
+    sock.settimeout(None)
+    with lock:
+        st.update(sock=sock, paused=False, conn=st["conn"] + 1)
+        send_log("INFO", "SYS", "HELLO DEV=VIHOR FW=0.1 CONN=%d" % st["conn"])
+        if st["lost_at"] is not None:
+            if st["link_failsafe"]:
+                send_log("ERROR", "SYS", "FAILSAFE REASON=LINK")
+            send_log("INFO", "NET", "LINK_RESTORED DOWN=%.1f" % (time.monotonic() - st["lost_at"]))
+            st.update(lost_at=None, link_failsafe=False)
+        send_stat()
+    threading.Thread(target=reader, args=(sock,), daemon=True).start()
+    return True
+
+
+def link_lost():
+    """Bez veze vozilo ne smije da vozi: ako je radilo, staje (FAILSAFE) i poslije ceka START."""
+    with lock:
+        st.update(lost_at=time.monotonic(), paused=False)
+        if st["mode"] == "RUN":
+            st["link_failsafe"] = True
+            stop_all("IDLE")
+
+
+def tick(now):
+    with lock:
+        if st["paused"]:
+            return
+        if now >= st["next_stat"]:
+            if st["mode"] == "RUN":
+                st["vcap"] = min(40.0, st["vcap"] + 3.7)
+            send_stat()
+        if st["mode"] == "RUN" and now >= st["next_event"]:
+            if st["tur"] == "TRACK":
+                st["tur"] = "SEARCH"
+                send_log("INFO", "TUR", "STATE=SEARCH")
+            else:
+                st["tur"] = "TRACK"
+                send_log("INFO", "TUR", "STATE=TRACK DIST=%d ANGLE=%d"
+                         % (random.randint(300, 1200), random.randint(-90, 90)))
+            st["next_event"] = now + EVENT_S
+
+
+def keyboard():
     for line in sys.stdin:
         k = line.strip().lower()
-        if k == "w":
-            st["bat"] = 29
-            send_log(sock, "WARN", "BAT", "LOW BAT=29 VBAT=5.06")
-        elif k == "e":
-            send_log(sock, "ERROR", "GUN", "FAULT REASON=NO_RISE")
-        elif k == "n":
-            send_raw(sock, "ovo nije ispravan red")
-        elif k == "b":
-            st["bat"] = max(0, st["bat"] - 10)
-            print("Baterija: %d %%" % st["bat"])
-        elif k == "f":
-            st["bat"] = 4
-            send_log(sock, "ERROR", "BAT", "CRITICAL BAT=4 VBAT=3.98")
-            send_log(sock, "ERROR", "SYS", "FAILSAFE REASON=BAT")
-            st.update(mode="FAILSAFE", nav="NAV_IDLE", tur="IDLE", vcap=0.0)
-            send_stat(sock)
-        elif k == "p":
-            st["paused"] = not st["paused"]
-            print("PAUZA: vozilo cuti, aplikacija za 3 s javlja prekid." if st["paused"] else "Nastavljam slanje.")
-        elif k == "s":
-            st["slow"] = not st["slow"]
-            print("Spori start UKLJUCEN: STAT MODE=RUN stize 3 s poslije RES=OK." if st["slow"] else "Spori start iskljucen.")
-        elif k == "q":
-            break
+        with lock:
+            if k == "w":
+                st["bat"] = 29
+                send_log("WARN", "BAT", "LOW BAT=29 VBAT=%.2f" % vbat(29))
+            elif k == "e":
+                send_log("ERROR", "GUN", "FAULT REASON=NO_RISE")
+            elif k == "n":
+                send_raw("ovo nije ispravan red")
+            elif k == "b":
+                st["bat"] = max(0, st["bat"] - 10)
+                print("Baterija: %d %%" % st["bat"])
+            elif k == "f":
+                st["bat"] = 4
+                send_log("ERROR", "BAT", "CRITICAL BAT=4 VBAT=%.2f" % vbat(4))
+                send_log("ERROR", "SYS", "FAILSAFE REASON=BAT")
+                stop_all("FAILSAFE")
+                send_stat()
+            elif k == "p":
+                st["paused"] = not st["paused"]
+                print("PAUZA: vozilo cuti, aplikacija za 3 s prekida vezu." if st["paused"] else "Nastavljam slanje.")
+            elif k == "s":
+                st["slow"] = not st["slow"]
+                print("Spori start UKLJUCEN: prvi STAT poslije RES=OK kasni %d s." % SLOW_START_S
+                      if st["slow"] else "Spori start iskljucen.")
+            elif k == "q":
+                break
     st["running"] = False
 
 
 def main():
     print("Spajam se na %s:%d ..." % (HOST, PORT))
-    try:
-        sock = socket.create_connection((HOST, PORT), timeout=5)
-    except OSError:
+    if not connect():
         print("Nije uspjelo spajanje. Da li je aplikacija pokrenuta?")
         sys.exit(1)
-    sock.settimeout(None)
-
-    send_log(sock, "INFO", "SYS", "HELLO DEV=VIHOR FW=0.1 CONN=1")
-    send_stat(sock)
     print("Spojeno. Komande: w e n b f p s q (slovo pa Enter).")
+    threading.Thread(target=keyboard, daemon=True).start()
 
-    threading.Thread(target=reader, args=(sock,), daemon=True).start()
-    threading.Thread(target=keyboard, args=(sock,), daemon=True).start()
-
-    next_stat, next_event = time.monotonic() + 1, time.monotonic() + 5
+    next_retry = None  # kad veze nema: vrijeme sljedeceg pokusaja spajanja
     try:
         while st["running"]:
             now = time.monotonic()
-            if st["run_at"] is not None and now >= st["run_at"]:
-                st["run_at"] = None
-                set_mode(sock, "RUN")
-                send_stat(sock)
-                next_stat = now + 1
-            if not st["paused"] and st["run_at"] is None and now >= next_stat:
-                if st["mode"] == "RUN":
-                    st["vcap"] = min(40.0, st["vcap"] + 3.7)
-                send_stat(sock)
-                next_stat = now + 1
-            if not st["paused"] and st["mode"] == "RUN" and now >= next_event:
-                if st["tur"] == "TRACK":
-                    st["tur"] = "SEARCH"
-                    send_log(sock, "INFO", "TUR", "STATE=SEARCH")
+            if st["sock"] is not None:
+                tick(now)
+            elif next_retry is None:
+                link_lost()
+                print("Veza je prekinuta. Vozilo stoji i ponovo se spaja za %d s (q = izlaz)." % RETRY_S)
+                next_retry = now + RETRY_S
+            elif now >= next_retry:
+                if connect():
+                    print("Ponovo spojeno (CONN=%d)." % st["conn"])
+                    next_retry = None
                 else:
-                    st["tur"] = "TRACK"
-                    send_log(sock, "INFO", "TUR", "STATE=TRACK DIST=%d ANGLE=%d"
-                             % (random.randint(300, 1200), random.randint(-90, 90)))
-                next_event = now + 5
+                    print("Aplikacija ne odgovara, novi pokusaj za %d s (q = izlaz)." % RETRY_S)
+                    next_retry = now + RETRY_S
             time.sleep(0.05)
-    except (KeyboardInterrupt, OSError):
+    except KeyboardInterrupt:
         pass
     st["running"] = False
-    sock.close()
+    with lock:
+        sock, st["sock"] = st["sock"], None
+    if sock is not None:
+        sock.close()
     print("Vozilo je zatvorilo konekciju.")
 
 

@@ -42,11 +42,11 @@
                 <VBox spacing="8.0">
                     <HBox alignment="CENTER_LEFT" spacing="16.0">
                         <Button fx:id="startButton" focusTraversable="false" onAction="#onStart"
-                                prefHeight="60.0" prefWidth="170.0" styleClass="start-button" text="START" />
+                                minWidth="-Infinity" prefHeight="60.0" prefWidth="150.0" styleClass="start-button" text="START" />
                         <Button fx:id="stopButton" focusTraversable="false" onAction="#onStop"
-                                prefHeight="76.0" prefWidth="240.0" styleClass="stop-button" text="STOP" />
+                                minWidth="-Infinity" prefHeight="76.0" prefWidth="210.0" styleClass="stop-button" text="STOP" />
                     </HBox>
-                    <Label fx:id="hintLabel" styleClass="hint" />
+                    <Label fx:id="hintLabel" maxWidth="376.0" styleClass="hint" wrapText="true" />
                 </VBox>
 
                 <!-- Panel stanja (iz poruke STAT) -->
@@ -55,30 +55,30 @@
                         <Insets top="10.0" right="16.0" bottom="10.0" left="16.0" />
                     </padding>
                     <columnConstraints>
-                        <ColumnConstraints minWidth="90.0" prefWidth="90.0" />
-                        <ColumnConstraints minWidth="260.0" prefWidth="260.0" />
-                        <ColumnConstraints minWidth="90.0" prefWidth="90.0" />
-                        <ColumnConstraints minWidth="120.0" />
+                        <ColumnConstraints prefWidth="90.0" />
+                        <ColumnConstraints prefWidth="260.0" />
+                        <ColumnConstraints prefWidth="90.0" />
+                        <ColumnConstraints prefWidth="120.0" />
                     </columnConstraints>
 
-                    <Label styleClass="panel-label" text="Mod" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label minWidth="-Infinity" styleClass="panel-label" text="Mod" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                     <Label fx:id="modeLabel" alignment="CENTER" minWidth="110.0" styleClass="mode"
                            GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                    <Label fx:id="panelCaption" styleClass="panel-caption" text="zadnje poznato stanje"
+                    <Label fx:id="panelCaption" minWidth="-Infinity" styleClass="panel-caption" text="zadnje poznato stanje"
                            GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="0" />
 
-                    <Label styleClass="panel-label" text="Vozilo (NAV)" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                    <Label fx:id="navLabel" styleClass="panel-value" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                    <Label styleClass="panel-label" text="Meta (TUR)" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                    <Label fx:id="turLabel" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                    <Label minWidth="-Infinity" styleClass="panel-label" text="Vozilo (NAV)" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="navLabel" minWidth="-Infinity" styleClass="panel-value" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <Label minWidth="-Infinity" styleClass="panel-label" text="Meta (TUR)" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                    <Label fx:id="turLabel" minWidth="-Infinity" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="1" />
 
-                    <Label styleClass="panel-label" text="Baterija" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                    <Label minWidth="-Infinity" styleClass="panel-label" text="Baterija" GridPane.columnIndex="0" GridPane.rowIndex="2" />
                     <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                        <ProgressBar fx:id="batteryBar" prefWidth="130.0" progress="0.0" styleClass="battery" />
-                        <Label fx:id="batteryLabel" styleClass="panel-value" />
+                        <ProgressBar fx:id="batteryBar" minWidth="40.0" prefWidth="130.0" progress="0.0" styleClass="battery" />
+                        <Label fx:id="batteryLabel" minWidth="-Infinity" styleClass="panel-value" />
                     </HBox>
-                    <Label styleClass="panel-label" text="Top (VCAP)" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                    <Label fx:id="vcapLabel" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                    <Label minWidth="-Infinity" styleClass="panel-label" text="Top (VCAP)" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                    <Label fx:id="vcapLabel" minWidth="-Infinity" styleClass="panel-value" GridPane.columnIndex="3" GridPane.rowIndex="2" />
                 </GridPane>
             </HBox>
         </VBox>

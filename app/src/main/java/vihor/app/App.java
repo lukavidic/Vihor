@@ -5,7 +5,9 @@ import java.net.InetSocketAddress;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 /**
@@ -31,6 +33,7 @@ public class App extends Application {
         stage.setMinHeight(600);
         stage.setScene(scene);
         stage.show();
+        fitToScreen(stage);
 
         controller.startServer(serverAddress());
     }
@@ -39,6 +42,22 @@ public class App extends Application {
     public void stop() {
         if (controller != null) {
             controller.shutdown();
+        }
+    }
+
+    /**
+     * Početna veličina iz main.fxml (1200 x 760) je na manjem ekranu ili uz veće skaliranje (npr. laptop
+     * sa 150 %) veća od ekrana, pa se dno tabele ne vidi. Tada se prozor smanji na vidljivi dio ekrana.
+     */
+    private static void fitToScreen(Stage stage) {
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        if (stage.getWidth() > screen.getWidth()) {
+            stage.setWidth(screen.getWidth());
+            stage.setX(screen.getMinX());
+        }
+        if (stage.getHeight() > screen.getHeight()) {
+            stage.setHeight(screen.getHeight());
+            stage.setY(screen.getMinY());
         }
     }
 
