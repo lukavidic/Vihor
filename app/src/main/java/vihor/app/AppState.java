@@ -27,8 +27,21 @@ public final class AppState {
     private String firmware;
     private String connectionNumber;
     private VehicleStatus status;
-    private boolean startPending;
+    private StartPhase startPhase = StartPhase.NONE;
     private int invalidCount;
+
+    /**
+     * Šta se čeka poslije klika na START. Dok je START "u toku", dugme je onemogućeno,
+     * da se komanda ne pošalje dva puta.
+     */
+    private enum StartPhase {
+        /** START nije poslan, ili je odgovor obrađen. */
+        NONE,
+        /** START je poslan, čeka se odgovor CMD=START. */
+        WAIT_REPLY,
+        /** Stigao je RES=OK, čeka se prvi STAT da se vidi da li je Mod RUN. */
+        WAIT_STAT
+    }
 
     // ---------------------------------------------------------------- događaji
 
@@ -50,10 +63,19 @@ public final class AppState {
         this.firmware = firmware;
         this.connectionNumber = connectionNumber;
         this.status = null;
-        this.startPending = false;
+        this.startPhase = StartPhase.NONE;
     }
 
-    /** Primljen red od vozila: broji neispravne, čita STAT i odgovor na START. */
+    /**
+     * Primljen red od vozila: broji neispravne, čita STAT i odgovor na START.
+     *
+     * <p>Poslije klika na START dugme ostaje onemogućeno:
+     * <ul>
+     *   <li>do odgovora {@code CMD=START}: ako je {@code RES=REJECTED} ili {@code RES=IGNORED}, START je odmah ponovo omogućen;</li>
+     *   <li>poslije {@code RES=OK} do prvog STAT-a: ako je Mod RUN, aplikacija prelazi u "vozi", a ako nije
+     *       (vozilo je odmah stalo), START je ponovo omogućen.</li>
+     * </ul>
+     */
     public void line(LogLine line) {
         if (!line.isValid()) {
             invalidCount++;
@@ -61,21 +83,21 @@ public final class AppState {
         }
         if (VehicleStatus.isStat(line)) {
             status = VehicleStatus.fromStat(line.body());
-            if (status.isRunning()) {
-                startPending = false;
+            if (startPhase == StartPhase.WAIT_STAT || status.isRunning()) {
+                startPhase = StartPhase.NONE;
             }
             return;
         }
         Map<String, String> kv = LogParser.keyValues(line.body());
-        if ("SYS".equals(line.module()) && "START".equals(kv.get("CMD"))) {
-            startPending = false;
+        if ("SYS".equals(line.module()) && "START".equals(kv.get("CMD")) && startPhase == StartPhase.WAIT_REPLY) {
+            startPhase = "OK".equals(kv.get("RES")) ? StartPhase.WAIT_STAT : StartPhase.NONE;
         }
     }
 
     /** Uspostavljena konekcija je prekinuta. Vraća red za log. */
     public LogLine connectionLost(String reason, LocalTime now) {
         connected = false;
-        startPending = false;
+        startPhase = StartPhase.NONE;
         return LogLine.app(Level.WARN, "Konekcija prekinuta: " + reason, now);
     }
 
@@ -84,9 +106,9 @@ public final class AppState {
         return LogLine.app(Level.WARN, "Konekcija od " + ip + " zatvorena: HELLO nije stigao za 5 s", now);
     }
 
-    /** START je poslan: dugme je onemogućeno dok ne stigne odgovor. */
+    /** START je poslan: dugme je onemogućeno dok vozilo ne odgovori (vidi {@link #line}). */
     public void startSent() {
-        startPending = true;
+        startPhase = StartPhase.WAIT_REPLY;
     }
 
     /** Dugme Obriši: brojač neispravnih redova kreće od nule. */
@@ -104,7 +126,7 @@ public final class AppState {
     }
 
     public boolean canStart() {
-        return state() == ConnectionState.WAITING_START && !startPending;
+        return state() == ConnectionState.WAITING_START && startPhase == StartPhase.NONE;
     }
 
     public boolean canStop() {
