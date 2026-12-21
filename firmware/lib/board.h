@@ -103,6 +103,11 @@
 #define IR_EN_TRIS        TRISCbits.TRISC1
 #define IR_EN_LAT         LATCbits.LATC1
 
+/* ESP-01 (#65): UART1 (RF2 = U1RX <- TX modula, RF3 = U1TX -> RX modula), vidi UART_ESP gore.
+   RST modula na RD1 (aktivno nisko). EN (CH_PD) modula stalno na 3.3 V.
+   Ploca Vihor: UART1 na RB12/RB13 (PPS), ESP_RST = RB10. */
+#define ESP_RST_TRIS      TRISDbits.TRISD1
+#define ESP_RST_LAT       LATDbits.LATD1
 
 #endif /* BOARD_EASYPIC */
 

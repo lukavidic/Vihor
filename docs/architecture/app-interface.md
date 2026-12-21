@@ -1,7 +1,7 @@
 # Aplikacija: interfejs i format poruka
 
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.1
+**Verzija:** 0.2
 **Svrha:** Dogovor između firmvera vozila (biblioteka za ESP-01, #65) i PC aplikacije (#75): veza, komande, format log poruka i ponašanje pri prekidu veze. Isti format koriste i simulator vozila (#76) i testovi (#77). Svaka promjena formata ide prvo kroz izmjenu ovog dokumenta.
 
 ---
@@ -172,9 +172,9 @@ Aplikacija                                Vozilo
    |<-- SYS: CMD=STOP RES=OK ---------------|
 ```
 
-1. **Aplikacija** se pokreće, sluša na portu 8084 i prikazuje "čeka vozilo". START i STOP su onemogućeni.
+1. **Aplikacija** se pokreće, otvara port 8084 i prikazuje "Konekcija nije uspostavljena". START i STOP su onemogućeni. Izgled i ponašanje ekrana u svakom stanju su u [app-gui.md](app-gui.md).
 2. **Vozilo** se po uključenju spaja na WiFi, pa otvara TCP vezu prema računaru. Ako ne uspije, pokušava ponovo svakih 5 s. **Bez veze vozilo ostaje u IDLE.**
-3. Prvi red poslije spajanja je `HELLO`, a odmah iza njega `STAT`. Aplikacija prikazuje "spojeno" tek kad stigne `HELLO`. Ako `HELLO` ne stigne za 5 s, aplikacija zatvara vezu, jer se spojio neko drugi.
+3. Prvi red poslije spajanja je `HELLO`, a odmah iza njega `STAT`. Aplikacija prikazuje "Konekcija uspostavljena" tek kad stigne `HELLO`. Ako `HELLO` ne stigne za 5 s, aplikacija zatvara vezu, jer se spojio neko drugi.
 4. Aplikacija prima **jedno vozilo**. Ako stigne nova veza dok postoji stara, nova zamjenjuje staru. Ovo pokriva slučaj kad je vozilo već ponovo spojeno, a aplikacija još nije primijetila da je stara veza pukla.
 
 **Prekid veze**
@@ -182,7 +182,7 @@ Aplikacija                                Vozilo
 | Strana | Kako otkriva | Šta radi |
 |---|---|---|
 | Vozilo | Ništa ne stigne (ni `PING`) **3 s**, ili ESP javi `CLOSED` / `WIFI DISCONNECT` | Ako radi: **FAILSAFE** (motori stanu, top razoružan, obje mašine u IDLE, NFR-04). Zatim ponovo spajanje. |
-| Aplikacija | Ništa ne stigne (ni `STAT`) **3 s**, ili se socket zatvori | Prikazuje "veza prekinuta", onemogući dugmad, zatvori socket i nastavi da sluša. Log ostaje u tabeli. |
+| Aplikacija | Ništa ne stigne (ni `STAT`) **3 s**, ili se socket zatvori | Prikazuje "Konekcija prekinuta", onemogući dugmad, zatvori socket i nastavi da čeka vozilo na portu 8084. Log ostaje u tabeli. |
 
 **Ponovno spajanje**
 - Vozilo šalje `HELLO CONN=2` (3, 4...), zatim `ERROR SYS: FAILSAFE REASON=LINK` (ako se desio), `NET: LINK_RESTORED` i `STAT`.

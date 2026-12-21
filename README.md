@@ -25,6 +25,7 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 | [Hardverska arhitektura](docs/architecture/hardware.md) | Blok dijagram, napajanje, konektori, mjerenja |
 | [Softverska arhitektura](docs/architecture/software.md) | Moduli firmvera, mašine stanja, aplikacija |
 | [Aplikacija: interfejs i poruke](docs/architecture/app-interface.md) | Komande, format log poruka, tok veze između vozila i aplikacije |
+| [Aplikacija: dizajn GUI-ja](docs/architecture/app-gui.md) | Izgled prozora, stanja aplikacije i ponašanje dugmadi, sa skicama |
 | [Spisak komponenti](docs/components.md) | Sve komponente sa slikama i osnovnim podacima |
 | [Električna šema (PDF)](docs/Vihor.pdf) | Svi listovi šeme: naslovni list, blok šema i moduli |
 
@@ -66,8 +67,9 @@ PC aplikacija je u folderu `app/` (Java + JavaFX, Maven).
 │   ├── components.md
 │   ├── Vihor.pdf               električna šema (svi listovi)
 │   ├── images/                 slike komponenti
-│   ├── resources/              dijagrami (mašine stanja, aktivnosti)
+│   ├── resources/              dijagrami (mašine stanja, aktivnosti) i skice aplikacije
 │   └── architecture/
+│       ├── app-gui.md
 │       ├── app-interface.md
 │       ├── hwsw-interface.md
 │       ├── hardware.md
