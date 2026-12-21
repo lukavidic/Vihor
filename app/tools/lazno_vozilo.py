@@ -12,7 +12,8 @@ Pokretanje iz foldera app, dok aplikacija radi:
 
 Komande (slovo pa Enter):
     w = upozorenje baterije (WARN)     e = greska topa (ERROR)      n = neispravan red
-    b = baterija -10 %                 f = kriticna baterija -> FAILSAFE
+    b = baterija -10 % (ispod 30 % WARN, na 5 % i manje kao f)
+    f = kriticna baterija -> FAILSAFE (vozilo staje, START se odbija)
     p = pauza: vozilo cuti, aplikacija za 3 s prekida vezu, a vozilo se za 5 s ponovo spoji
         (ponovo p prije prekida = nastavi bez prekida)
     s = spori start: prvi STAT poslije RES=OK kasni 2 s / ponovo s = iskljuci
@@ -30,6 +31,8 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8084
 RETRY_S = 5        # vozilo ponovo pokusava spajanje svakih 5 s (app-interface.md, 5)
 SLOW_START_S = 2   # spori start; mora biti manje od 3 s, inace aplikacija prekida vezu
 EVENT_S = 5        # dok vozi, TUR naizmjenicno SEARCH / TRACK
+LOW_PCT = 30       # ispod ovoga WARN BAT: LOW (FR-13)
+CRITICAL_PCT = 5   # na ovome i ispod ERROR BAT: CRITICAL i FAILSAFE (FR-13)
 
 start = time.monotonic()
 lock = threading.RLock()  # cuva stanje i slanje, da se poruke iz razlicitih niti ne ispreplicu
@@ -66,6 +69,25 @@ def send_stat():
 
 def stop_all(mode):
     st.update(mode=mode, nav="NAV_IDLE", tur="IDLE", vcap=0.0)
+
+
+def battery_critical():
+    """Kao pravo vozilo kad baterija postane kriticna: CRITICAL, FAILSAFE i stajanje (app-interface.md, 4.3)."""
+    send_log("ERROR", "BAT", "CRITICAL BAT=%d VBAT=%.2f" % (st["bat"], vbat(st["bat"])))
+    send_log("ERROR", "SYS", "FAILSAFE REASON=BAT")
+    stop_all("FAILSAFE")
+    send_stat()
+
+
+def drain_battery(pct):
+    """Smanjuje bateriju i javlja kad predje prag, kao pravo vozilo."""
+    old = st["bat"]
+    st["bat"] = max(0, old - pct)
+    print("Baterija: %d %%" % st["bat"])
+    if st["bat"] <= CRITICAL_PCT < old:
+        battery_critical()
+    elif st["bat"] < LOW_PCT <= old:
+        send_log("WARN", "BAT", "LOW BAT=%d VBAT=%.2f" % (st["bat"], vbat(st["bat"])))
 
 
 def handle_command(cmd):
@@ -176,14 +198,10 @@ def keyboard():
             elif k == "n":
                 send_raw("ovo nije ispravan red")
             elif k == "b":
-                st["bat"] = max(0, st["bat"] - 10)
-                print("Baterija: %d %%" % st["bat"])
+                drain_battery(10)
             elif k == "f":
                 st["bat"] = 4
-                send_log("ERROR", "BAT", "CRITICAL BAT=4 VBAT=%.2f" % vbat(4))
-                send_log("ERROR", "SYS", "FAILSAFE REASON=BAT")
-                stop_all("FAILSAFE")
-                send_stat()
+                battery_critical()
             elif k == "p":
                 st["paused"] = not st["paused"]
                 print("PAUZA: vozilo cuti, aplikacija za 3 s prekida vezu." if st["paused"] else "Nastavljam slanje.")
