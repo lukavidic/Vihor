@@ -15,6 +15,7 @@
       <itemPath>../lib/coilgun.h</itemPath>
       <itemPath>../lib/turret.h</itemPath>
       <itemPath>../lib/target.h</itemPath>
+      <itemPath>../lib/wifi.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -38,8 +39,9 @@
       <itemPath>../lib/obstacle.c</itemPath>
       <itemPath>../lib/coilgun.c</itemPath>
       <itemPath>../lib/turret.c</itemPath>
-      <itemPath>../tests/test_turret.c</itemPath>
       <itemPath>../lib/target.c</itemPath>
+      <itemPath>../lib/wifi.c</itemPath>
+      <itemPath>../tests/test_wifi.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
