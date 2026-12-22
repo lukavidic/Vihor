@@ -37,6 +37,7 @@
  *   STAT   - odmah ispise stanje
  *   WIFI   - stanje WiFi veze i brojaci
  *   OBS    - dijagnostika HC-SR04 (udaljenost, brojaci, ivice na ECHO)
+ *   IR     - dijagnostika IR senzora (napon na OUT, udaljenost)
  *
  * Scenario:
  *   1. START: vozilo vozi naprijed (NAV_CRUISE), kula skenira lijevo-desno (SEARCH).
@@ -79,9 +80,9 @@
 #define USE_OBSTACLE        1     /* 0 = HC-SR04 nije spojen: put se smatra slobodnim, nema
                                      usporavanja ni izbjegavanja (samo za probu bez senzora) */
 
-#define CRUISE_SPEED       60     /* % brzine u NAV_CRUISE */
-#define SLOW_SPEED         35     /* % u NAV_SLOW */
-#define AVOID_SPEED        50     /* % pri voznji nazad i okretu */
+#define CRUISE_SPEED       40     /* % brzine u NAV_CRUISE */
+#define SLOW_SPEED         15     /* % u NAV_SLOW */
+#define AVOID_SPEED        30     /* % pri voznji nazad i okretu */
 
 #define SLOW_MM           500U    /* prepreka bliza od 50 cm: NAV_SLOW */
 #define AVOID_MM          250U    /* bliza od 25 cm: NAV_AVOID */
@@ -89,23 +90,32 @@
 #define CLEAR_MS          500U    /* ... i to bez prekida ovoliko (pojedinacno izgubljeno mjerenje
                                      izgleda kao "nista u dometu", pa bi NAV skakao CRUISE/SLOW) */
 #define OBS_WARN_MS      5000U    /* WARN OBS: NO_ECHO najvise jednom u 5 s */
+#define OBS_FAIL_MS       500U    /* senzor "ne radi" tek kad 500 ms ne stigne nijedna ivica na ECHO;
+                                     500 ms bez dobrog mjerenja = nista u dometu */
 
 #define AVOID_STOP_MS     300U    /* manevar izbjegavanja: stani, */
 #define AVOID_BACK_MS     600U    /* nazad, */
 #define AVOID_TURN_MS     500U    /* okret u mjestu */
+#define AVOID_MAX_TURNS      3    /* ako je put i poslije 3 okreta zatvoren: stani i cekaj
+                                     (na postolju se vozilo ne okrene, pa bi se okretalo zauvijek) */
 
 #define TARGET_DEMO_MM    300U    /* meta je bliza od 30 cm (TARGET_MIN_MV je ~85 cm, pa bi
                                      na stolu "metom" smatrao zid i monitor) */
+#define SCAN_LIMIT_DEG     45     /* kula skenira od -45 do +45 stepeni (najvise 90) */
+#define SCAN_STEP_DEG       5     /* korak skeniranja */
 #define SCAN_DWELL_MS      40U    /* poslije smirivanja servoa: nova IR mjerenja (8 x 4 ms) */
 #define TRACK_CONFIRM_MS  500U    /* meta mora ostati ovoliko da bi se presao u AIM */
 #define AIM_MS           1000U    /* nisanjenje do FIRE (kod pravog topa: dok se ne napuni) */
-#define LOST_MS           300U    /* meta je izgubljena ako se ne vidi ovoliko */
+#define LOST_MS           800U    /* meta je izgubljena ako se ne vidi ovoliko */
+#define TARGET_KEEP_MM    400U    /* jednom nadjena meta se drzi do 40 cm (histereza, IR malo skace) */
 #define FIRE_KICK_DEG       0     /* trzaj servoa pri "ispaljivanju" (samo demonstracija). 0 = bez trzaja:
                                      trzaj servoa napajanog sa EasyPIC-a izazove pad napona (BOR) */
 #define FIRE_STEP_MS      150U
 #define COOLDOWN_MS      5000U    /* demonstracija; pravi top: 40 s izmedju ispaljivanja (FR-08) */
 
 #define BAT_WARN_LIMIT     50U    /* FR-13: najvise 50 % pri slaboj bateriji */
+#define BAT_STARTUP_MS   3000U    /* prve 3 s poslije starta baterija se samo mjeri (prosjek se puni,
+                                     a JoyCar se moze ukljuciti malo poslije ploce) */
 #define STAT_WIFI_MS     1000U    /* STAT prema aplikaciji (app-interface.md: jednom u sekundi) */
 #define STAT_MS          5000U    /* STAT u terminalu: rjedje, da se moze citati */
 
@@ -126,6 +136,9 @@ static uint32_t t_nav, t_tur;        /* kad se uslo u trenutno stanje */
 
 static const char *reset_cause;      /* uzrok zadnjeg reseta (RCON), vidi read_reset_cause() */
 static bool reset_is_problem(void);
+static bool bat_warn, bat_low;          /* baterija: upozorenje i kriticno (vidi battery_task) */
+static uint8_t  avoid_turns;          /* broj okreta u ovom izbjegavanju */
+static bool     avoid_blocked;        /* put zatvoren i poslije svih okreta: stoji i ceka */
 
 /* ---------------------------------------------------------------- log poruke
  *
@@ -302,6 +315,9 @@ static void motors_set(int8_t l, int8_t r)
     if (!mot_resend && l == mot_l && r == mot_r) return;
     if (mot_error && !tick_elapsed(t_mot_retry, 200)) return;
 
+    /* poslije greske ponovo inicijalizovati kontroler (npr. JoyCar je ukljucen poslije ploce) */
+    if (mot_error && motors_init() != 0) { t_mot_retry = tick_ms(); return; }
+
     if (motors_drive(l, r) == 0) {
         mot_l = l;
         mot_r = r;
@@ -329,6 +345,7 @@ static void nav_set(nav_t s, const char *reason, uint16_t dist)
     if (s == nav) return;
     nav = s;
     t_nav = tick_ms();
+    if (s == NAV_AVOID) { avoid_turns = 0; avoid_blocked = false; }
     log_begin("INFO", "NAV");
     cur_puts("STATE=");
     cur_puts(NAV_NAME[s]);
@@ -461,6 +478,17 @@ static void on_wifi_connected(void)
         log_end_to(false, true);    /* u terminalu je vec ispisano kad je veza pukla */
         link_failsafe = false;
     }
+    if (mode == MODE_FAILSAFE && bat_low) {      /* FAILSAFE se desio prije spajanja: javiti razlog */
+        log_begin("ERROR", "BAT");
+        cur_puts("CRITICAL BAT=");
+        cur_putu(battery_get_percentage());
+        cur_puts(" VBAT=");
+        cur_put_volts(battery_get_voltage());
+        log_end_to(false, true);
+        log_begin("ERROR", "SYS");
+        cur_puts("FAILSAFE REASON=BAT");
+        log_end_to(false, true);
+    }
     if (n > 1U) {
         uint32_t d = wifi_get_down_ms();
         log_begin("INFO", "NET");
@@ -538,6 +566,24 @@ static void obs_report(void)
     putty_end();
 }
 
+/* Dijagnostika IR Distance Click: napon na OUT (RB8) i udaljenost. Ruka na 10-30 cm daje 1-2 V. */
+static void ir_report(void)
+{
+    putty_begin();
+    cur_puts("IR: ");
+    cur_puts(target_is_enabled() ? "ukljucen" : "ISKLJUCEN");
+    cur_puts(", OUT ");
+    if (target_get_mv() == TARGET_NONE) cur_puts("-");
+    else { cur_putu(target_get_mv()); cur_puts(" mV"); }
+    cur_puts(", udaljenost ");
+    if (target_get_distance_mm() == TARGET_NONE) cur_puts("-");
+    else { cur_putu(target_get_distance_mm()); cur_puts(" mm"); }
+    cur_puts(target_is_detected() ? ", meta DA" : ", meta ne");
+    cur_puts(", greske ADC ");
+    cur_putu(target_get_error_count());
+    putty_end();
+}
+
 /* ---------------------------------------------------------------- komande iz terminala */
 
 static char    cmd[12];
@@ -567,6 +613,7 @@ static void commands(void)
             else if (same(cmd, "STAT"))  log_stat();
             else if (same(cmd, "WIFI"))  wifi_report();
             else if (same(cmd, "OBS"))   obs_report();
+            else if (same(cmd, "IR"))    ir_report();
             else { log_begin("WARN", "SYS"); cur_puts("CMD=UNKNOWN"); log_end(); }
         } else if ((c == 8 || c == 127) && cmd_len) {   /* Backspace */
             cmd_len--;
@@ -583,11 +630,11 @@ static void commands(void)
 
 /* ---------------------------------------------------------------- baterija (FR-13) */
 
-static bool bat_warn, bat_low;
 
 static void battery_task(void)
 {
     battery_update();
+    if (tick_ms() < BAT_STARTUP_MS) return;
 
     bool w = battery_is_warning();
     if (w != bat_warn) {
@@ -617,6 +664,26 @@ static void battery_task(void)
 
 static bool     obs_warned;
 static uint32_t t_obs_warn;
+static uint16_t obs_last_meas, obs_last_isr;
+static uint32_t t_obs_good, t_obs_edge;
+
+/* HC-SR04 je ziv ako na ECHO stizu ivice (prekidi). Neki HC-SR04 kad nema nicega u dometu
+   drze ECHO i preko 100 ms, pa biblioteka javi timeout; to nije kvar nego "daleko". */
+static bool obs_ok(void)
+{
+    uint16_t meas, trig, skip, isr;
+    obstacle_get_stats(&meas, &trig, &skip, &isr);
+    if (meas != obs_last_meas) { obs_last_meas = meas; t_obs_good = tick_ms(); }
+    if (isr != obs_last_isr)   { obs_last_isr = isr;   t_obs_edge = tick_ms(); }
+    return isr != 0U && !tick_elapsed(t_obs_edge, OBS_FAIL_MS);
+}
+
+/* Udaljenost prepreke: ako dugo nema dobrog mjerenja, a senzor je ziv, nista nije u dometu. */
+static uint16_t obs_distance(void)
+{
+    if (obs_last_meas == 0U || tick_elapsed(t_obs_good, OBS_FAIL_MS)) return OBSTACLE_NO_ECHO;
+    return obstacle_get_distance_mm();
+}
 static bool     clear_timing;
 static uint32_t t_clear;
 
@@ -630,9 +697,10 @@ static void nav_task(void)
     if (nav == NAV_SLOW && !bat_warn)   nav_set(NAV_CRUISE, NULL, OBSTACLE_NO_ECHO);
     return;
 #endif
-    uint16_t d = obstacle_get_distance_mm();     /* OBSTACLE_NO_ECHO = nista u dometu */
+    bool alive = obs_ok();
+    uint16_t d = obs_distance();                 /* OBSTACLE_NO_ECHO = nista u dometu */
 
-    if (!obstacle_is_ok()) {
+    if (!alive) {
         if (!obs_warned && (t_obs_warn == 0U || tick_elapsed(t_obs_warn, OBS_WARN_MS))) {
             log_begin("WARN", "OBS"); cur_puts("NO_ECHO"); log_end();
             t_obs_warn = tick_ms();
@@ -661,10 +729,22 @@ static void nav_task(void)
         }
         break;
     case NAV_AVOID:
-        /* stani -> nazad -> okret; ako je put i dalje zatvoren, jos jedan okret */
-        if (tick_elapsed(t_nav, AVOID_STOP_MS + AVOID_BACK_MS + AVOID_TURN_MS)) {
-            if (d >= SLOW_MM) nav_set(bat_warn ? NAV_SLOW : NAV_CRUISE, bat_warn ? "BAT" : NULL, OBSTACLE_NO_ECHO);
-            else t_nav = tick_ms() - (AVOID_STOP_MS + AVOID_BACK_MS);
+        /* stani -> nazad -> okret; ako je put i dalje zatvoren, jos jedan okret,
+           a poslije AVOID_MAX_TURNS okreta stoji dok se put ne oslobodi */
+        if (avoid_blocked) {
+            if (d >= SLOW_MM) {
+                avoid_blocked = false;
+                nav_set(bat_warn ? NAV_SLOW : NAV_CRUISE, bat_warn ? "BAT" : NULL, OBSTACLE_NO_ECHO);
+            }
+        } else if (tick_elapsed(t_nav, AVOID_STOP_MS + AVOID_BACK_MS + AVOID_TURN_MS)) {
+            if (d >= SLOW_MM) {
+                nav_set(bat_warn ? NAV_SLOW : NAV_CRUISE, bat_warn ? "BAT" : NULL, OBSTACLE_NO_ECHO);
+            } else if (++avoid_turns >= AVOID_MAX_TURNS) {
+                avoid_blocked = true;
+                log_begin("WARN", "NAV"); cur_puts("BLOCKED DIST="); cur_putu(d); log_end();
+            } else {
+                t_nav = tick_ms() - (AVOID_STOP_MS + AVOID_BACK_MS);
+            }
         }
         break;
     default:
@@ -685,7 +765,8 @@ static bool target_close(void)
 {
     if (!target_is_detected()) return false;
     uint16_t mm = target_get_distance_mm();
-    return mm != TARGET_NONE && mm <= TARGET_DEMO_MM;
+    uint16_t limit = (tur == TUR_SEARCH) ? TARGET_DEMO_MM : TARGET_KEEP_MM;
+    return mm != TARGET_NONE && mm <= limit;
 }
 
 /* Meta jos postoji? Ako je nema LOST_MS, nazad u SEARCH. */
@@ -708,7 +789,16 @@ static void tur_task(void)
         if (!tick_elapsed(t_dwell, SCAN_DWELL_MS)) break;
         dwelling = false;
         if (target_close()) { t_seen = tick_ms(); tur_set(TUR_TRACK); break; }
-        if (turret_scan_step(scan_dir) != TURRET_OK) scan_dir = (int8_t)-scan_dir;
+        {
+            int16_t next = (int16_t)(turret_get_angle() + scan_dir * SCAN_STEP_DEG);
+            if (next > SCAN_LIMIT_DEG || next < -SCAN_LIMIT_DEG) {
+                scan_dir = (int8_t)-scan_dir;               /* kraj opsega: nazad */
+                next = (int16_t)(turret_get_angle() + scan_dir * SCAN_STEP_DEG);
+                if (next > SCAN_LIMIT_DEG)  next = SCAN_LIMIT_DEG;   /* npr. poslije FIRE izvan opsega */
+                if (next < -SCAN_LIMIT_DEG) next = -SCAN_LIMIT_DEG;
+            }
+            turret_set_angle(next);
+        }
         break;
 
     case TUR_TRACK:
@@ -756,7 +846,9 @@ static void tur_task(void)
  * coilgun_update() svakih 100 ms izmjeri RB14 i preracuna u napon C1. Punjenje se ne
  * pokrece (top nije spojen), pa biblioteka ostaje u COILGUN_OFF; gleda se samo napon.
  */
+#if USE_VCAP
 static coilgun_error_t vcap_err;
+#endif
 
 static void vcap_task(void)
 {
@@ -801,14 +893,16 @@ static void motor_task(void)
     int8_t l = 0, r = 0;
 
     if (mode == MODE_RUN) {
-        if (nav == NAV_AVOID) {
+        if (nav == NAV_AVOID && avoid_blocked) {
+            l = 0; r = 0;
+        } else if (nav == NAV_AVOID) {
             uint32_t t = tick_ms() - t_nav;
             if (t < AVOID_STOP_MS)                       { l = 0;            r = 0; }
             else if (t < AVOID_STOP_MS + AVOID_BACK_MS)  { l = -AVOID_SPEED; r = -AVOID_SPEED; }
             else                                         { l = AVOID_SPEED;  r = -AVOID_SPEED; }
         } else if (tur == TUR_TRACK || tur == TUR_AIM || tur == TUR_FIRE) {
             l = 0; r = 0;
-        } else if (USE_OBSTACLE && !obstacle_is_ok()) {
+        } else if (USE_OBSTACLE && !obs_ok()) {
             l = 0; r = 0;                                /* bez senzora prepreka se ne vozi */
         } else if (nav == NAV_SLOW) {
             l = SLOW_SPEED;  r = SLOW_SPEED;
