@@ -41,7 +41,7 @@
       <itemPath>../lib/turret.c</itemPath>
       <itemPath>../lib/target.c</itemPath>
       <itemPath>../lib/wifi.c</itemPath>
-      <itemPath>../tests/test_wifi.c</itemPath>
+      <itemPath>../tests/demo_misija.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
