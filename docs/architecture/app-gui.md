@@ -1,7 +1,7 @@
 # Aplikacija: dizajn GUI-ja
 
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.1
+**Verzija:** 0.2
 **Svrha:** Izgled prozora PC aplikacije i ponašanje u svakom stanju konekcije. Komande i format poruka su u [app-interface.md](app-interface.md).
 
 ---
@@ -31,7 +31,7 @@ Izvorni fajl skica: [app-gui.drawio](../resources/app-gui.drawio).
 ![Konekcija uspostavljena – čeka START](../resources/app-gui-2-ceka-start.png)
 
 - Vozilo je spojeno i miruje (Mod `IDLE` ili `FAILSAFE`).
-- **START i STOP su omogućeni.** Dok ne stigne odgovor na START, START je onemogućen, da se ne pošalje dva puta.
+- **START i STOP su omogućeni.** Poslije klika na START dugme je onemogućeno do prvog `STAT`-a poslije odgovora `RES=OK` (tada je Mod već `RUN`, [app-interface.md](app-interface.md), 3), da se START ne pošalje dva puta. Na `RES=REJECTED` ili `RES=IGNORED` START je odmah ponovo omogućen.
 - Ako vozilo odbije START (npr. zbog baterije), odgovor se vidi u logu.
 
 ### Konekcija uspostavljena – vozi

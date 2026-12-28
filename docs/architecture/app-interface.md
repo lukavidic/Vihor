@@ -1,7 +1,7 @@
 # Aplikacija: interfejs i format poruka
 
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.3
+**Verzija:** 0.4
 **Svrha:** Dogovor između firmvera vozila (biblioteka za ESP-01, #65) i PC aplikacije (#75): veza, komande, format log poruka i ponašanje pri prekidu veze. Isti format koriste i simulator vozila (#76) i testovi (#77). Svaka promjena formata ide prvo kroz izmjenu ovog dokumenta.
 
 ---
@@ -10,7 +10,7 @@
 
 | Odluka | Razlog |
 |---|---|
-| PC, a ne mobilna aplikacija | Specifikacija traži samo START, STOP i prikaz logova (NFR-08). Na PC-u se logovi lakše prate i čuvaju, a razvoj i testiranje ne traže telefon ni Android/iOS alate. |
+| PC, a ne mobilna aplikacija | Specifikacija traži START, STOP, osnovno stanje vozila i prozor sa logovima (NFR-08). Na PC-u se logovi lakše prate i čuvaju, a razvoj i testiranje ne traže telefon ni Android/iOS alate. |
 | Java + JavaFX | Radi na Windowsu, Linuxu i macOS-u iz istog koda. Java nam je poznata sa predmeta. JavaFX ima tabelu (`TableView`) za logove, a Maven sa wrapperom (`mvnw`) omogućava pokretanje bez ručne instalacije biblioteka. |
 | PC je TCP server, vozilo je klijent | Sa AT firmverom ESP-01 je klijent najjednostavniji (`AT+CIPSTART`, jedna veza). Za server na ESP-u aplikacija bi morala znati IP vozila, a on se mijenja (DHCP). IP računara je poznat i upisan u `firmware/lib/wifi_secrets.h`. Ovako je već ispitano na EasyPIC-u ([hwsw-interface.md](hwsw-interface.md), 7.0). |
 | TCP, a ne UDP | TCP garantuje redosljed i isporuku, pa se START i STOP ne mogu izgubiti, a prekid veze se može otkriti. |
@@ -135,7 +135,7 @@ U firmveru `STAT` **ne ide u red za slanje**, nego ima jedno svoje mjesto. Novi 
 | Primjer | Kada |
 |---|---|
 | `[0.8s] INFO SYS: HELLO DEV=VIHOR FW=0.1 CONN=1` | **Prvi red** poslije svakog spajanja. `CONN` broji spajanja od uključenja: 1 znači prvo spajanje, a više od 1 znači ponovno spajanje. |
-| `[0.8s] WARN SYS: RESET CAUSE=WDT` | Poslije HELLO, ako je prethodni reset izazvao watchdog (NFR-05) |
+| `[0.8s] WARN SYS: RESET CAUSE=BOR` | Poslije prvog HELLO (`CONN=1`), ako reset nije bio običan (uključenje ili taster za reset). `CAUSE` iz registra `RCON`: `BOR` (pao napon napajanja), `WDT` (watchdog, NFR-05), `TRAP` (greška u programu), `IOPUWR` (nedozvoljena instrukcija), `SW` (softverski reset) |
 | `[3.1s] INFO SYS: CMD=START RES=OK` | Odgovor na komandu (3) |
 | `[40.2s] ERROR SYS: FAILSAFE REASON=BAT` | Ulazak u FAILSAFE. `REASON`: `BAT`, `LINK` |
 | `[45.1s] WARN SYS: LOG_DROPPED N=5` | Red za slanje je bio pun, pa je toliko poruka odbačeno (7) |

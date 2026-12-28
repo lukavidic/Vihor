@@ -1,6 +1,6 @@
 # Vihor
 
-Autonomna mobilna platforma sa integrisanim elektromagnetskim topom. Vozilo se zasniva na JoyCar platformi (Joy-IT), a naša ploča (PCB) zamjenjuje micro:bit i upravlja kretanjem, senzorima, topom i WiFi komunikacijom. Vozilo autonomno traži i gađa pokretnu metu na suparničkom vozilu istog tipa, izbjegava prepreke, a START/STOP i log poruke ide preko WiFi-ja do aplikacije na računaru.
+Autonomna mobilna platforma sa integrisanim elektromagnetskim topom. Vozilo se zasniva na JoyCar platformi (Joy-IT), a naša ploča (PCB) zamjenjuje micro:bit i upravlja kretanjem, senzorima, topom i WiFi komunikacijom. Vozilo autonomno traži i gađa pokretnu metu na suparničkom vozilu istog tipa, izbjegava prepreke, a START i STOP, stanje vozila i log poruke idu preko WiFi-ja između vozila i aplikacije na računaru.
 
 Projekat iz računarske elektronike (RE/MKS 26/27).
 
@@ -13,8 +13,8 @@ Projekat iz računarske elektronike (RE/MKS 26/27).
 | Senzori | HC-SR04 (prepreke), IR Distance Click (meta) |
 | Vozilo | JoyCar (motori i drajveri na JoyCar ploči, I2C) |
 | Napajanje | 4 × AA baterije, naponi sa zaglavlja JoyCar ploče |
-| Top | Elektromagnetski top (coilgun), još nije isporučen |
-| Aplikacija | Java (JavaFX), TCP server, komande START i STOP, prikaz logova |
+| Top | Elektromagnetski top (coilgun), kit HU-064A sa svojim baterijama (2 × AA) |
+| Aplikacija | Java (JavaFX), TCP server: komande START i STOP, stanje vozila i prikaz logova |
 
 ## Dokumentacija
 
@@ -38,13 +38,13 @@ PC aplikacija je u folderu `app/` (Java + JavaFX, Maven).
 
   ```
   ./mvnw javafx:run        (Linux, macOS)
-  mvnw.cmd javafx:run      (Windows)
+  .\mvnw.cmd javafx:run    (Windows)
   ```
 
 - **Testiranje bez vozila:** dok aplikacija radi, u drugom terminalu iz foldera `app/` pokreni `python3 tools/lazno_vozilo.py` (na Windowsu `python tools/lazno_vozilo.py`). Skripta glumi vozilo: šalje HELLO i STAT, odgovara na START i STOP, a komande su opisane na vrhu skripte.
 - Aplikacija čeka vozilo na portu **8084**. Firewall na računaru mora propustiti taj port: Windows pri prvom pokretanju pita da li Java smije koristiti mrežu, i treba dozvoliti bar za privatne mreže.
 - Na Javi 24 i novijoj JavaFX 21 ispisuje upozorenje `sun.misc.Unsafe ... will be removed in a future release`. Upozorenje je bezopasno.
-- Komande i format poruka su u [app-interface.md](docs/architecture/app-interface.md), a izgled i ponašanje ekrana u `docs/architecture/app-gui.md`.
+- Komande i format poruka su u [app-interface.md](docs/architecture/app-interface.md), a izgled i ponašanje ekrana u [app-gui.md](docs/architecture/app-gui.md).
 
 ## Organizacija rada
 
@@ -76,9 +76,14 @@ PC aplikacija je u folderu `app/` (Java + JavaFX, Maven).
 │       └── software.md
 ├── hardware/
 │   ├── Vihor/                  KiCad projekat (šema i ploča)
-│   └── libs/                   simboli, footprinti i 3D modeli (PIC, ESP-01, ivični konektor)
+│   ├── libs/                   simboli, footprinti i 3D modeli (PIC, ESP-01, ivični konektor)
+│   ├── bom/                    spisak dijelova (BOM) i narudžba za Mouser
+│   └── fab/                    Gerber i drill fajlovi za izradu ploče (JLCPCB)
 ├── firmware/
-│   └── tests/                  testni programi za EasyPIC i TCP server za test na računaru
+│   ├── vihor.X/                MPLAB X projekat (XC-DSC): biblioteke i jedan program iz tests/
+│   ├── lib/                    biblioteke: drajveri (board, tick, uart, i2c, adc) i po jedna za svaku komponentu
+│   ├── tests/                  test za svaku biblioteku, demo mini misije i TCP server za test na računaru
+│   └── legacy/                 stari mikroC testovi sa početka ispitivanja dijelova
 └── app/                        PC aplikacija (Java 21, JavaFX, Maven wrapper)
     ├── tools/                  lazno_vozilo.py: lažno vozilo za testiranje (Python)
     └── src/main/
@@ -88,10 +93,14 @@ PC aplikacija je u folderu `app/` (Java + JavaFX, Maven).
 
 ## Stanje projekta
 
-- **Dokumentacija:** specifikacija zahtjeva, HW/SW interfejs, hardverska arhitektura i spisak komponenti su usklađeni sa šemom i rezultatima mjerenja. 
-- **Šema:** pripremljena za izradu ploče (PR #47); vrijednosti dijelova za top (R5, R7, D1, F1) još nisu određene.
-- **Ispitivanje dijelova:** na razvojnoj ploči EasyPIC Fusion v7 (umjesto našeg PIC-a) ispitani su ESP-01 (AT komande, WiFi, TCP, START i STOP), motori preko I2C i servo motor; testni programi su u `firmware/tests/`. IR senzor je izmjeren multimetrom (napon izlaza u zavisnosti od udaljenosti), a kod ultrazvučnog senzora su izmjereni signali TRIG i ECHO na JoyCar ploči. Rezultati su u `docs/architecture/hwsw-interface.md`.
-- **Top:** još nije isporučen; interfejs je predviđen na ploči.
+Stanje na kraju sprinta Firmver (decembar 2026):
+
+- **Dokumentacija:** specifikacija zahtjeva, HW/SW interfejs, hardverska i softverska arhitektura, dokumenti aplikacije i spisak komponenti su usklađeni sa šemom, kodom i rezultatima mjerenja.
+- **Ploča:** PCB v1.1 je naručena (release [v0.3.1-pcb](https://github.com/lukavidic/Vihor/releases/tag/v0.3.1-pcb), BOM 0.5). Spisak dijelova je u `hardware/bom/`, a fajlovi za izradu u `hardware/fab/`.
+- **Firmver:** biblioteke za sve komponente (motori, HC-SR04, IR senzor, servo, napon baterije, top i ESP-01) su u `firmware/lib/` i ispitane su na razvojnoj ploči EasyPIC Fusion v7 (dsPIC33FJ256GP710A umjesto našeg PIC-a). Testni programi su u `firmware/tests/`, mjerenja u `docs/architecture/hwsw-interface.md`, a rezultati testova na [Wikiju](https://github.com/lukavidic/Vihor/wiki).
+- **Top:** kit HU-064A je isporučen i izmjeren. Biblioteka `coilgun` je ispitana bez kita (LED-ovi i otpornici umjesto topa), a pravo punjenje i pucanje ostaje u #59.
+- **Aplikacija:** gotova i ispitana na Windowsu i Linuxu, i sa pravim ESP-01. Lažno vozilo `app/tools/lazno_vozilo.py` glumi sva stanja vozila, pa se aplikacija može isprobati bez ploče.
+- **Demo:** mini misija (`firmware/tests/demo_misija.c`, #95) spaja sve komponente na EasyPIC-u. START i STOP stižu iz aplikacije preko ESP-01, a logovi i stanje vozila se vide u aplikaciji. Top u demu nije spojen (FIRE je samo stanje i poruka).
 
 ## Licenca
 
