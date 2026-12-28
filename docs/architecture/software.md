@@ -3,7 +3,7 @@
 
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
 
-**Verzija:** 0.4
+**Verzija:** 0.5
 
 ## 1. Uvod
 
@@ -77,15 +77,22 @@ Firmver je organizovan po principu apstrakcije hardvera (HAL). Gornji sloj (maš
 
 | Modul | Odgovornost | Hardverski interfejs | Ključne funkcije (API) |
 |-------|-------------|---------------------|------------------------|
-| **System** | Inicijalizacija sistema, glavna petlja, watchdog | - | `system_init()`, `system_loop()`, `system_reset()` |
-| **Motors** | Kontrola motora preko JoyCar I2C magistrale | I2C1 (Adresa: 0x70 PWM kontroler) | `motors_init()`, `motors_drive(speed_L, speed_R)`, `motors_stop()`, `motors_brake()` |
-| **ObstacleSensor** | Mjerenje udaljenosti prepreka | HC-SR04: TRIG (RB6), ECHO (RB7, INT0) | `obstacle_init()`, `obstacle_get_distance_mm()`, `obstacle_is_triggered(threshold_mm)` |
-| **TargetSensor** | Detekcija i praćenje mete | IR Distance Click: OUT (RB2/AN4), EN (RB3) | `target_init()`, `target_get_distance_mm()`, `target_enable()`, `target_disable()` |
-| **Battery** | Mjerenje napona baterije, proračun procenta i detekcija upozorenja/kritičnog stanja | ADC (RA1/AN1) | `battery_init()`, `battery_get_voltage()`, `battery_get_percentage()`, `battery_is_warning()`, `battery_is_low()` |
-| **Turret** | Kontrola servo motora kule | PWM: servo (RB14) | `turret_init()`, `turret_set_angle(deg)`, `turret_get_angle()`, `turret_scan_step(direction)` |
-| **Coilgun** | Punjenje kondenzatora, mjerenje napona i okidanje topa | CHARGE (RA3), FIRE (RA4), VCAP_SENSE (RA0/AN0) | `coilgun_init()`, `coilgun_start_charge()`, `coilgun_stop_charge()`, `coilgun_fire()`, `coilgun_get_voltage()`, `coilgun_is_ready()` |
-| **WiFi** | Komunikacija sa ESP8266, slanje logova, parsiranje komandi, reset ESP modula. | UART1 (9600 baud), GPIO: RB10 (ESP_RST), RB11 (DEBUG_TX) | `wifi_init()`, `wifi_connect(ssid, pass)`, `wifi_send_log(msg)`, `wifi_get_command()`, `wifi_is_connected()` |
-| **Logger** | Formatiranje log poruka prema protokolu | - (koristi WiFi modul) | `log_info(module, msg)`, `log_warn(module, msg)`, `log_error(module, msg)` |
+| **System** | Inicijalizacija, glavna petlja, obje mašine stanja, FAILSAFE | - | Nije posebna biblioteka. To je glavni program, za sada `firmware/tests/demo_misija.c`: `board_init()`, `tick_init()`, `*_init()` svih modula, pa petlja koja stalno zove `*_update()` i vodi mašine stanja. Watchdog (NFR-05) još nije uključen (`FWDTEN = OFF` u `board.c`). |
+| **Drajveri** | Takt i pinovi, vrijeme, UART, I2C, ADC | Timer1 (tick), UART1 (ESP), UART2 (debug, RB11), I2C1, ADC1 | `board_init()`; `tick_init()`, `tick_ms()`, `tick_elapsed(start, ms)`; `uart_init(id, baud)`, `uart_getc(id)`, `uart_puts(id, s)`; `i2c_init(hz)`, `i2c_write(addr, data, len)`, `i2c_read(addr, data, len)`, `i2c_write_read(...)`, `i2c_probe(addr)`; `adc_init()`, `adc_enable_pin(ch)`, `adc_read_mv(ch)` |
+| **Motors** | Kontrola motora preko JoyCar I2C magistrale, ograničenje brzine pri slaboj bateriji (FR-13) | I2C1 (Adresa: 0x70 PWM kontroler) | `motors_init()`, `motors_drive(speed_l, speed_r)` (−100 do 100 %), `motors_stop()`, `motors_brake()`, `motors_set_limit(max_percent)`, `motors_get_limit()`, `motors_get_speed(&l, &r)`, `motors_last_error()` |
+| **ObstacleSensor** | Mjerenje udaljenosti prepreka | HC-SR04: TRIG (RB6), ECHO (RB7, INT0) | `obstacle_init()`, `obstacle_update()`, `obstacle_get_distance_mm()`, `obstacle_is_triggered(threshold_mm)`, `obstacle_is_ok()`, `obstacle_get_error_count()` |
+| **TargetSensor** | Detekcija i praćenje mete | IR Distance Click: OUT (RB2/AN4), EN (RB3) | `target_init()`, `target_update()`, `target_enable()`, `target_disable()`, `target_is_ready()`, `target_is_detected()`, `target_get_distance_mm()`, `target_get_mv()` |
+| **Battery** | Mjerenje napona baterije, proračun procenta i detekcija upozorenja/kritičnog stanja | ADC (RA1/AN1) | `battery_init()`, `battery_update()`, `battery_get_voltage()` (mV), `battery_get_percentage()`, `battery_is_warning()`, `battery_is_low()`, `battery_clear_low()` |
+| **Turret** | Kontrola servo motora kule | PWM: servo (RB14) | `turret_init()`, `turret_set_angle(deg)` (−90 do 90), `turret_get_angle()`, `turret_scan_step(direction)`, `turret_is_settled()` |
+| **Coilgun** | Punjenje kondenzatora, mjerenje napona i okidanje topa | CHARGE (RA3), FIRE (RA4), VCAP_SENSE (RA0/AN0) | `coilgun_init()`, `coilgun_update()`, `coilgun_start_charge()`, `coilgun_stop_charge()`, `coilgun_fire()`, `coilgun_get_voltage()` (0.1 V), `coilgun_is_ready()`, `coilgun_ms_until_allowed()`, `coilgun_get_state()`, `coilgun_get_error()`, `coilgun_clear_error()` |
+| **WiFi** | Komunikacija sa ESP8266: veza, red za slanje logova, `STAT`, prijem komandi, ponovno spajanje, reset ESP modula ([app-interface.md](app-interface.md), 7) | UART1 (9600 baud), GPIO: RB10 (ESP_RST) | `wifi_init()`, `wifi_set_server(ip, port)`, `wifi_connect(ssid, pass)`, `wifi_update()`, `wifi_is_connected()`, `wifi_send_log(line)`, `wifi_send_stat(line)`, `wifi_get_command()`, `wifi_get_event()`, `wifi_get_conn_count()`, `wifi_get_down_ms()`, `wifi_reset()` |
+| **Logger** | Formatiranje log poruka prema protokolu | - (koristi WiFi modul) | Nije posebna biblioteka. Red `[vrijeme s] NIVO MOD: tijelo` sastavlja glavni program (u `demo_misija.c` funkcije `log_begin()`, `log_end()` i `log_stat()`), a šalje ga preko `wifi_send_log()` i `wifi_send_stat()`. |
+
+Napomene uz tabelu:
+- Biblioteke su u `firmware/lib/` (`<modul>.h` i `<modul>.c`), a tačni tipovi, povratne vrijednosti i konstante (npr. `OBSTACLE_NO_ECHO`, `TARGET_NONE`, `WIFI_ERR_FULL`) su u `.h` fajlovima.
+- Moduli koji rade u pozadini (`obstacle`, `target`, `battery`, `coilgun`, `wifi`) imaju funkciju `*_update()`, koja se zove stalno iz glavne petlje i nikad ne čeka.
+- Funkcije koje služe samo za testove i kalibraciju (npr. `motors_set_raw()`, `turret_set_pulse_us()`, `obstacle_get_stats()`, `battery_get_pin_mv()`, `wifi_stats()`) nisu u tabeli.
+- Pinovi u tabeli su za ploču Vihor. Biblioteke su ispitane na razvojnoj ploči EasyPIC Fusion v7, a pinovi za nju su u `firmware/lib/board.h` (`BOARD_EASYPIC`).
 
 ## 4. Dinamički aspekti (Mašine stanja)
 

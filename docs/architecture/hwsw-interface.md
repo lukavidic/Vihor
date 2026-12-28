@@ -1,7 +1,7 @@
 # Interfejs sistema (HW/SW)
  
 **Projekat:** Autonomna mobilna platforma sa integrisanim elektromagnetskim topom
-**Verzija:** 0.28 (nacrt)
+**Verzija:** 0.29 (nacrt)
 **Svrha:** Zajednički dogovor hardverskog i softverskog tima: napajanje, pinovi mikrokontrolera, konektori i komunikacioni protokol. Svaka promjena pinova ili protokola ide prvo kroz izmjenu ovog dokumenta, uz saglasnost oba tima.
  
 Vrijednosti označene sa **TBD** treba potvrditi (profesor, JoyCar dokumentacija, datasheet).
@@ -50,7 +50,7 @@ Raspodjela je usklađena sa datasheetom (tabela funkcija pinova). PIC ima 21 I/O
 |---|---|---|---|---|---|
 | 1 | MCLR | Reset / programiranje | ulaz | | Pull-up R10 (10k), programski konektor J3 (pin 1) |
 | 2 | RA0 | Mjerenje napona kondenzatora topa | ulaz (ADC) | AN0, RP26 | Signal CAP_V sa konektora topa J2 (pin 5) preko R5 (1k, serijska zaštita); zener D1 (BZT52C3V3, 3.3 V) štiti ulaz. Djelitelj napona kondenzatora je na strani topa (odjeljak 5), pa se R7 ne ugrađuje |
-| 3 | RA1 | Napon baterije (JoyCar kontakt P2, jumper BAT) | ulaz (ADC) | AN1, RP27 | Sa J5 (pin 6) preko R11 (0 Ω). JoyCar već ima djelitelj napona na P2. Izmjereno: oko 2.6 V pri V_BAT od 6.45 V (ispod 3.3 V), pa se spaja direktno; R12 (mjesto za vlastiti djelitelj) ostaje neugrađen |
+| 3 | RA1 | Napon baterije (JoyCar kontakt P2, jumper BAT) | ulaz (ADC) | AN1, RP27 | Sa J5 (pin 6) preko R11 (0 Ω). JoyCar već ima djelitelj napona na P2. Izmjereno 15.12.2026: 2.09 V pri V_BAT od 5.80 V (ispod 3.3 V), pa se spaja direktno; R12 (mjesto za vlastiti djelitelj) ostaje neugrađen |
 | 4 | RB0 | Programiranje (PGD1) | ulaz/izlaz | AN2, RP0 | Rezervisano za programer |
 | 5 | RB1 | Programiranje (PGC1) | ulaz/izlaz | AN3, RP1 | Rezervisano za programer |
 | 6 | RB2 | IR Distance Click: OUT (analogni izlaz) | ulaz (ADC) | AN4, RP2, SDA2 | Senzor za metu, konektor J1 (pin 3); napajanje 3.3 V (jumperi PWR SEL na 3V3) |
@@ -255,7 +255,7 @@ Napomene:
 - **JoyCar ima samo jedno US zaglavlje** (P8 TRIG, P12 ECHO), pa se na njega spaja jedan HC-SR04. Drugi HC-SR04 nije potreban jer se za metu koristi IR Distance Click.
 - **ECHO signal** sa US zaglavlja (P12) ide u PIC na RB7 preko serijskog otpornika R13 (1 kΩ). Izmjereno: P12 je u mirovanju na 0 V i čip W1 ga aktivno drži na nuli (9 mV i uz otpornik 10 kΩ prema 3.3 V), a pri mjerenju se na njemu pojavljuje impuls. Pull-up otpornik nije potreban. Nivo impulsa nije izmjeren direktno, ali djelitelj napona 1 kΩ / 2 kΩ ga je spustio ispod praga jedinice, što odgovara signalu od oko 3.3 V, a ne 5 V. Zato se na liniju ECHO **ne smije stavljati djelitelj napona**.
 - **TRIG linija** (P8) je sa utaknutim senzorom u mirovanju na skoro 5 V. RB6 je prema dokumentu 5 V tolerantan, ali to nije provjereno u datasheetu (**TBD**), pa je na liniju dodat serijski otpornik R18 (1 kΩ).
-- **Napon baterije (P2):** JoyCar mjeri bateriju preko jumpera BAT/P2. Jumper mora ostati na BAT (ne na servo 2), da bi PIC čitao napon baterije na pinu RA1 (ADC). Izmjereno: oko 2.6 V pri V_BAT od 6.45 V, što je omjer oko 0.4. Napon na P2 pada kako baterije slabe. Na našoj ploči signal ide preko R11 (0 Ω), a R12 ostaje neugrađen.
+- **Napon baterije (P2):** JoyCar mjeri bateriju preko jumpera BAT/P2. Jumper mora ostati na BAT (ne na servo 2), da bi PIC čitao napon baterije na pinu RA1 (ADC). Izmjereno 15.12.2026: 2.09 V na P2 pri V_BAT = 5.80 V, pa je V_BAT = 2.775 × napon na P2 (`BATTERY_RATIO_X1000` = 2775 u `firmware/lib/battery.h`). Sa svježim baterijama (6.45 V) to je oko 2.3 V na P2. Napon na P2 pada kako baterije slabe. Na našoj ploči signal ide preko R11 (0 Ω), a R12 ostaje neugrađen.
 - **Dodatni signali iz zaglavlja** (V_BAT, 5V, 3v3, GND) nisu na micro:bit utoru: spajaju se konektorom J6 i žicama na JoyCar zaglavlje (napajanje PIC-a, ESP8266 i IR senzora; top ima svoje baterije).
 ---
  
